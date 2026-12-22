@@ -1,0 +1,38 @@
+2026-12-21T15:44:24+03:00
+MainPID=1295
+NRestarts=0
+ActiveState=active
+2026-12-21 15:43:35,816 INFO Ham=durgun p=0.980 karar=durgun LED=0 aci=0.6 Pi=1.920 ms
+2026-12-21 15:43:36,316 INFO Ham=durgun p=0.980 karar=durgun LED=0 aci=0.6 Pi=2.134 ms
+2026-12-21 15:43:36,816 INFO Ham=durgun p=0.980 karar=durgun LED=0 aci=0.6 Pi=2.148 ms
+2026-12-21 15:43:37,316 INFO Ham=durgun p=0.980 karar=durgun LED=0 aci=0.6 Pi=1.914 ms
+2026-12-21 15:43:37,816 INFO Ham=durgun p=0.980 karar=durgun LED=0 aci=0.6 Pi=2.121 ms
+2026-12-21 15:43:38,316 INFO Ham=durgun p=0.980 karar=durgun LED=0 aci=0.6 Pi=2.145 ms
+2026-12-21 15:43:38,816 INFO Ham=durgun p=0.970 karar=durgun LED=0 aci=0.6 Pi=2.157 ms
+2026-12-21 15:43:39,316 INFO Ham=durgun p=0.980 karar=durgun LED=0 aci=0.6 Pi=1.926 ms
+2026-12-21 15:43:39,816 INFO Ham=durgun p=0.950 karar=durgun LED=0 aci=0.6 Pi=1.915 ms
+2026-12-21 15:43:40,316 INFO Ham=sallama p=0.851 karar=durgun LED=0 aci=2.7 Pi=1.920 ms
+2026-12-21 15:43:40,816 INFO Ham=durgun p=0.802 karar=durgun LED=0 aci=3.3 Pi=2.178 ms
+2026-12-21 15:43:41,316 INFO Ham=durgun p=0.881 karar=durgun LED=0 aci=3.5 Pi=2.135 ms
+2026-12-21 15:43:42,742 WARNING Bağlantı hatası 1 saniye geçerli IMU verisi gelmedi. 2 s sonra yeniden denenecek.
+2026-12-21 15:43:44,743 INFO Port açıldı /dev/serial0 pencere=25
+2026-12-21 15:43:45,802 WARNING Bağlantı hatası 1 saniye geçerli IMU verisi gelmedi. 2 s sonra yeniden denenecek.
+2026-12-21 15:43:47,803 INFO Port açıldı /dev/serial0 pencere=25
+2026-12-21 15:43:48,862 WARNING Bağlantı hatası 1 saniye geçerli IMU verisi gelmedi. 2 s sonra yeniden denenecek.
+2026-12-21 15:43:50,863 INFO Port açıldı /dev/serial0 pencere=25
+2026-12-21 15:43:51,922 WARNING Bağlantı hatası 1 saniye geçerli IMU verisi gelmedi. 2 s sonra yeniden denenecek.
+2026-12-21 15:43:53,923 INFO Port açıldı /dev/serial0 pencere=25
+2026-12-21 15:43:54,413 INFO Ham=durgun p=0.970 karar=belirsiz LED=0 aci=0.3 Pi=1.788 ms
+2026-12-21 15:43:54,913 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.5 Pi=1.853 ms
+2026-12-21 15:43:55,413 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.6 Pi=2.097 ms
+2026-12-21 15:43:55,913 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.8 Pi=1.927 ms
+2026-12-21 15:43:56,413 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.6 Pi=1.943 ms
+2026-12-21 15:43:56,913 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.6 Pi=1.920 ms
+2026-12-21 15:43:57,413 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.6 Pi=1.962 ms
+2026-12-21 15:43:57,913 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.5 Pi=1.942 ms
+2026-12-21 15:43:58,413 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.5 Pi=1.940 ms
+2026-12-21 15:43:58,913 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.5 Pi=1.918 ms
+2026-12-21 15:43:59,413 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.5 Pi=1.936 ms
+2026-12-21 15:43:59,913 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.4 Pi=1.923 ms
+2026-12-21 15:44:23,912 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.5 Pi=1.960 ms
+2026-12-21 15:44:24,413 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.5 Pi=2.429 ms

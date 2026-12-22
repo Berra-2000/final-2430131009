@@ -1,0 +1,5 @@
+active
+enabled
+Linger=yes
+2026-12-21 15:33:28,202 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.5 Pi=1.307 ms
+2026-12-21 15:33:28,702 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.5 Pi=1.299 ms

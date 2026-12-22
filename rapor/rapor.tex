@@ -1,0 +1,183 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{fontspec,graphicx,booktabs,amsmath}
+\setmainfont{Times New Roman}
+\renewcommand{\abstractname}{Özet}
+\renewcommand{\IEEEkeywordsname}{Anahtar Kelimeler}
+\renewcommand{\figurename}{Şekil}
+\renewcommand{\tablename}{Tablo}
+\renewcommand{\refname}{Kaynaklar}
+\graphicspath{{sekiller/}}
+\emergencystretch=1.4em
+\begin{document}
+\title{MPU6050 ile Hareket Sınıflandırma\\ve Raspberry Pi’de Gerçek Zamanlı Tepki}
+\author{\IEEEauthorblockN{Ayşe Berra Özdamar}
+\IEEEauthorblockA{Yazılım Mühendisliği Yüksek Lisans Programı\\
+İleri Gömülü Sistemler, F1 Final Projesi\\
+2430131009 \quad Dr. Murat Sürücü}}
+\maketitle
+\begin{abstract}
+Bu çalışma, elde taşınan bir sensörden alınan ivme ve açısal hız ölçümleriyle üç hareket durumunu ayırt etmeyi amaçlar. Sistem durgunluğu, yatay sallamayı ve ön kol dönüşünü tek bir ışıkla kullanıcıya bildirir. ESP32, MPU6050 sensöründen saniyede elli örnek alır ve ölçümleri seri bağlantı üzerinden Raspberry Pi 4’e gönderir. Pi, her pencere için altı eksenden ve ivme büyüklüğünden yirmi sekiz istatistiksel özellik çıkarır. Rastgele orman sınıflandırıcısı bu özelliklerden sınıf olasılıklarını hesaplar. Tek bir hatalı tahminin ışığı yakmasını önlemek için karar aşamasında güven eşiği ve çoğunluk oylaması kullanılır. Değerlendirme planı her hareketin son kaydını eğitim kümesinden ayrı tutar. Böylece örtüşen pencereler nedeniyle aynı ölçümün hem eğitimde hem testte bulunması engellenir. Deney, karar aralığını sabit tutarak iki farklı pencere uzunluğunu karşılaştırır. Tek katılımcıdan alınan 15 kaydın ikisi jiroskop sınırına ulaştığı için dışarıda bırakıldı. Yarım saniyelik model 150 test penceresinin 145’ini (\%96,67), bir saniyelik model 147 pencerenin 137’sini (\%93,20) doğru tanıdı. Canlı kullanımda sallamanın dönüşle karışmasını azaltmak için jiroskop verisiyle ek bir kontrol uygulandı. Bu oranlar ek kontrol öncesindeki model tahminlerini gösterir. Durgunluktan sallamaya geçişte ortanca fiziksel tepki süresi yarım saniyelik modelde 781 ms, bir saniyelik modelde 817 ms olarak ölçüldü.
+\end{abstract}
+\begin{IEEEkeywords}
+hareket tanıma, gömülü sistemler, rastgele orman, tepki süresi
+\end{IEEEkeywords}
+
+\section{Giriş}
+Bir hareket arayüzünde kullanıcı hem doğru sınıfı hem de zamanında geri bildirimi bekler. Örneğin durgunlukta yanan bir LED yanlış alarmdır. Sallamayı doğru tanıyan ancak geç yanan bir LED ise kullanıcıya hareketi tekrar ettirebilir. Bu projede ışığın sürekli yanması yatay sallamayı, yanıp sönmesi ön kol dönüşünü gösterir. Aynı hareket sürerken kısa bir karar hatası kullanıcı tarafından başka bir hareketin tanındığı şeklinde algılanabilir.
+
+İvmeölçer ve jiroskop verileriyle hareket tanımada sinyalin nasıl bölündüğü değerlendirmeyi etkiler. Reyes-Ortiz vd. tarafından sunulan telefon tabanlı veri kümesinde 30 kişinin günlük etkinlikleri 50 Hz ile kaydedilmiştir \cite{uci}. Burada aynı örnekleme hızında elde taşınan bir modülle üç hareket sınıfı incelenmiştir. Eğitim örnekleri projenin kendi düzeneğinden alınmıştır.
+
+Banos vd. pencere uzunluğu ile etkinliklerin tanınma başarısı arasındaki ilişkiyi incelemiştir \cite{banos}. Dehghani vd. örtüşme etkisinin değerlendirme yöntemiyle birlikte ele alınması gerektiğini göstermiştir \cite{deh}. Bu nedenle iki model aynı kayıtlarla eğitilmiş, test kayıtları pencerelemeden önce ayrılmıştır.
+
+Karar sıklığı sabitken bir saniyelik geçmişin yarısını çıkarmak, yatay sallama ile dönüşü ayırt etme başarısını nasıl etkiler? Bu soruyu yanıtlamak için modelin test hataları ile kullanıcının gözlediği fiziksel tepki ayrı ayrı ölçülmüştür.
+
+\section{Sistem Tasarımı}
+\subsection{Görev paylaşımı}
+ESP32 ölçümleri zamanlar, seri hat üzerinden gönderir ve harici LED’i sürer. Raspberry Pi 4 gelen satırları doğrular, özellikleri hesaplar ve kararı üretir. Şekil~\ref{akis} örneklerin ve geri dönen komutun izlediği yolu gösterir. Canlı sınıflandırma için ağ bağlantısı gerekmez.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\linewidth]{akis.png}
+\caption{ESP32 ve Pi arasındaki ölçüm ve komut akışı.}\label{akis}
+\end{figure}
+
+\subsection{Bağlantılar}
+ESP32 DEVKIT V1 kartında SDA için GPIO21, SCL için GPIO22 kullanılır. Sensör 3,3 V ile beslenir. GPIO17 Pi’nin 10. pinine, GPIO18 ise 8. pinine bağlanır. Pi’nin 6. pini ortak topraktır. LED, GPIO4 üzerinden 330 Ω seri dirençle sürülür. Pin numaraları ESP32 için GPIO, Raspberry Pi için fiziksel başlık numarası olarak verilmiştir. Pi’nin GPIO15 girişi ESP32’nin gönderme hattına, GPIO14 çıkışı ise kartın alma hattına bağlıdır. İki kart ayrı beslenir. Sensör ve LED, Şekil~\ref{foto} içindeki ölçüm düzeninde birlikte izlenmiştir.
+\begin{figure}[!ht]
+\centering\includegraphics[width=\linewidth]{duzenek.jpg}
+\caption{İkinci deney videosunda eldeki sensör ve sağda yanan LED. İki fiziksel olay aynı kameranın zaman ekseninde görülür.}\label{foto}
+\end{figure}
+
+\subsection{Seri iletişim}
+Ölçüm görevi 20 ms aralıkla üç ivme ve üç açısal hız bileşeni okur. UART bağlantısı 115200 baud, 8N1 düzenindedir. IMU iletisi milisaniye cinsinden zamanı, üç ivme ve üç açısal hız değerini taşır. Gövde baytlarının XOR sonucu iki onaltılık basamakla iletilir. Pi hatalı çerçeveyi kabul etmez. Örneğin alan sayısı hatalı bir satır özellik vektörüne katılmaz. Geçerli iki satır arasında 10–30 ms aralığının dışında kalan bir süre, eski ve yeni ölçümlerin tek pencerede birleşmemesi için yeniden bağlantıyı tetikler.
+
+İvme için ham değer 16384’e, açısal hız için 131’e bölünür. Böylece hem eğitimde hem canlı kullanımda g ve derece/s elde edilir. Bu çarpanlar, sensörün artı ve eksi 2 g ile artı ve eksi 250 derece/s aralıklarına göre seçilmiştir. Ham değerlerle fiziksel birimlerin karışması ağaçların eğitim sırasında öğrendiği sayısal eşikleri geçersiz kılabilir.
+
+\section{Veri ve Model}
+\subsection{Toplama ve kalite kontrolü}
+Durgunlukta el desteklenmiş, sallamada ön kol yatay taşınmış, dönüşte dirsek sabit tutularak avuç içi sırayla yukarı ve aşağı çevrilmiştir. Her kayıt 25 saniye sürmüştür. Her dosyada ilk ve son örneğin zaman damgaları arasındaki fark yaklaşık 24,98 saniyedir. Katılımcı kodu, tarih, hareket ve kabul durumu kayıt defterine yazılmıştır.
+
+K1 kodlu katılımcı sensörü elinde tuttu. Tek oturumda farklı hızlarda 18.750 örnek toplandı. Üçüncü ve dördüncü dönüş kayıtlarında Y jiroskopu 2 ve 13 örnekte sınırına ulaştı. Bu kayıtlar saklandı. Kalan 13 kaydın 10’u eğitim, 3’ü test için kullanıldı. Kırpılma, pencerenin uç değerlerini ve standart sapmasını etkileyebileceğinden bu iki kayıt analize katılmamıştır. Şekil~\ref{hareket} bir eksendeki üç farklı örüntüyü aynı ölçekte karşılaştırır.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\linewidth]{hareket.png}
+\caption{İlk kayıtların ilk on saniyesindeki Y ekseni açısal hızları. Model bu eksenle birlikte beş başka bileşeni de kullanır.}\label{hareket}
+\end{figure}
+
+\begin{table}[!ht]\centering
+\caption{Kayıtların sınıfa göre ayrımı}\label{veri}
+\begin{tabular}{lrrrrr}\toprule
+Sınıf & Alınan & Dışlanan & Eğitim & Test & Test süresi\\\midrule
+Durgun &5&0&4&1&25 s\\
+Sallama &5&0&4&1&25 s\\
+Dönüş &5&2&2&1&25 s\\\midrule
+Toplam &15&2&10&3&75 s\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Kayıt düzeyinde test ayrımı}
+Her sınıfta son kabul edilen kayıt teste ayrılır. Pencereler bu ayrımdan sonra oluşturulur. Bir saniyelik komşu pencereler 25 örneği paylaşır. Rastgele pencere ayrımı bu örneklerin iki kümeye birden girmesine yol açabilir. Tablo~\ref{veri} içindeki test sınıfları dengelidir. Dışlanan kayıtlar nedeniyle eğitim pencerelerinin yalnızca beşte biri dönüş sınıfına aittir. Dosyaların birbirinden ayrılması aynı kişinin hareket tarzından kaynaklanan benzerliği ortadan kaldırmaz.
+
+\subsection{Pencereleme ve özellikler}
+Örnek sayısı $N$, pencere uzunluğu $L$ ve adım $H$ için tam pencere sayısı
+\begin{equation}
+K=1+\left\lfloor (N-L)/H \right\rfloor
+\end{equation}
+ile elde edilir. Her iki model de 25 örnekte bir karar üretir. 50 örnekli pencere yarı yarıya örtüşür. 25 örnekli pencereler örtüşmez. Eksiksiz bir kayıttan sırasıyla 49 ve 50 pencere çıkar. Böylece iki modelin karar sıklığı aynıdır. Pencere uzunluğuyla birlikte örtüşme oranı da değişir.
+
+Her örnekte ivme büyüklüğü
+\begin{equation}
+a_m=\sqrt{a_x^2+a_y^2+a_z^2}
+\end{equation}
+olarak bulunur. Üç ivme bileşeninin kareleri toplamının karekökü yedinci sinyaldir. Her sinyalin ortalaması, standart sapması, en küçük ve en büyük değeri alınır. Eğitim ve çıkarım aynı fonksiyonu çağırır. Sonuç, yedi sinyal için dörder istatistik içeren 28 elemanlı bir vektördür. Özelliklerin dizilişi ortalama, standart sapma, minimum ve maksimum blokları şeklindedir.
+
+\subsection{Eğitim ve ONNX aktarımı}
+Rastgele orman, farklı örnek ve özellik alt kümeleriyle oluşturulan karar ağaçlarını bir araya getirir \cite{breiman}. Kısa pencere için 500, uzun pencere için 490 eğitim vektörü scikit-learn ile işlenmiştir \cite{sk}. Her uzunluk için 101 ağaçlı ayrı bir orman eğitilir. Rastgelelik tohumu 42’dir. ONNX çıktısının sınıfı tüm test pencerelerinde scikit-learn ile aynı olmalıdır. Olasılıklar da sayısal toleransla karşılaştırılır. Kontrol başarısızsa aday model yayımlanmaz.
+
+Aktarımda sınıflar durgun, sallama ve dönüş sırasındadır. Kısa modelde 150, uzun modelde 147 test tahmininin tamamı iki ortamda eşleşmiştir. Sonuçlar, saklanan modeller ile geçici bir klasörde yeniden eğitilen modellerin tahminleri karşılaştırılarak ayrıca denetlenmiştir.
+
+\subsection{Canlı karar ve kararlılık}
+İlk canlı denemelerde yatay sallama sırasında ışık kesintili yanmıştır. Günlükler bazı pencerelerin dönüş olarak seçildiğini göstermiştir. Güven eşiğinin değiştirilmesi tek başına yeterli olmadığından jiroskop verisiyle ikinci bir kontrol eklenmiştir.
+
+Son iki saniyedeki açısal hızların her ekseninden durgun kayıtlarda gözlenen yaklaşık kayma çıkarılır. Üç eksenin kaymaları sırasıyla $-7{,}6$, $-1{,}3$ ve $-1{,}0$ derece/s değerleridir. Yalnızca yeni ölçümler eklenerek örtüşen örneklerin iki kez sayılması önlenir. Hızlar 50’ye bölünerek eksen bazında birikimli toplanır. Her dizinin en büyük ve en küçük değeri arasındaki fark alınır. Üç farkın Öklid normu hareket genişliğini yaklaşık olarak gösterir. Bu değer mutlak yönelim ölçüsü değildir.
+
+Durgun olasılığı en az 0,55 ise durgun oyu verilir. İki hareketin toplam olasılığı 0,55’e ulaştığında, dönüş için hem geniş hareket hem de en az 0,40 dönüş olasılığı aranır. Aksi halde hareket sallama kabul edilir. Geniş hareket durumu 65 derecede başlar ve 40 derecenin altında sona erer. Bu iki eşik, sınır çevresindeki küçük değişimlerin çıkışı sürekli değiştirmesini azaltır.
+
+Olasılık koşullarını karşılamayan pencere belirsizdir. Son üç oydan ikisi aynı geçerli sınıftaysa karar güncellenir. Çoğunluk kaybolduğunda önceki karar en çok iki adım korunur. Ardından ışık söner. Sallamada LED sürekli açık kalır. Dönüşte her yarım saniyede bir durum değiştirir.
+
+\section{Deneyler ve Sonuçlar}
+\subsection{Model başarısı}
+Tablo~\ref{cm} ham sınıflandırıcı tahminlerini gösterir. Satırlar gerçek sınıflar, ilk üç sayı tahmin sayılarıdır. Kesinlik, ilgili sınıfa atanan pencerelerden doğru olanların oranıdır. Duyarlılık ise o sınıftaki gerçek örneklerin ne kadarının bulunduğunu gösterir.
+\begin{table}[!ht]\centering
+\caption{Karışıklık matrisleri ve sınıf ölçütleri}\label{cm}
+\begin{tabular}{lrrrrr}\toprule
+Gerçek & Durgun & Sallama & Dönüş & Kesinlik & Duyarlılık\\\midrule
+\multicolumn{6}{l}{\textit{25 örnek, doğruluk 145/150 (\%96,67)}}\\
+Durgun &50&0&0&1,000&1,000\\
+Sallama &0&49&1&0,925&0,980\\
+Dönüş &0&4&46&0,979&0,920\\\midrule
+\multicolumn{6}{l}{\textit{50 örnek, doğruluk 137/147 (\%93,20)}}\\
+Durgun &49&0&0&1,000&1,000\\
+Sallama &0&47&2&0,855&0,959\\
+Dönüş &0&8&41&0,953&0,837\\\bottomrule
+\end{tabular}\end{table}
+
+İki model de durgun kayıtta hata yapmamıştır. Uzun penceredeki on hatanın sekizi, kısa penceredeki beş hatanın dördü dönüşün sallama sanılmasından kaynaklanmıştır. Dönüş duyarlılığı \%83,67’den \%92’ye çıkmıştır. Bu oranlar sonradan eklenen açı denetimi ve oylama öncesindeki tahminlere aittir.
+
+\subsection{Pi üzerindeki zaman ölçümleri}
+Pi 4 Model B (4 GB), Debian 13, Python 3.13.5 ve ONNX Runtime 1.32.0 kullanıldı. Sıcaklık 52,5–53 °C, kısıtlama kodu 0x0 idi. Tek iş parçacığıyla 20 ısınma çağrısından sonra 300 çıkarım ölçülür. Pi içi süre son satırın okunmasıyla başlar ve LED komutunun yazılmasıyla biter. Fiziksel tepki için ilk hareket ile ışığın yanması arasındaki kare farkı çekim hızına bölünür. Hazır özellik vektörleriyle yapılan çıkarım ölçümü yalnızca model çağrısını içerir. Pi içi ölçüm ise özellik hesabı, karar ve seri hatta yazma işlemlerini kapsar. Sayaç olarak Python’un yüksek çözünürlüklü \texttt{perf\_counter} işlevi kullanılmıştır.
+
+\begin{table}[!ht]\centering
+\caption{Pencere uzunluğu ve ölçülen süreler}\label{sure}
+\begin{tabular}{lrr}\toprule
+Ölçüt & 0,5 s & 1 s\\\midrule
+Doğruluk (\%) &96,67&93,20\\
+Çıkarım ortancası (ms) &0,0642&0,0617\\
+Çıkarım 95. yüzdelik (ms) &0,0900&0,0692\\
+Pi içi ölçüm sayısı &109&108\\
+Pi içi ortanca (ms) &1,977&2,009\\
+Pi içi en büyük (ms) &2,445&2,528\\
+Fiziksel geçiş sayısı &10&13\\
+Fiziksel ortanca (ms) &781,25&816,67\\
+Fiziksel en büyük (ms) &983,33&995,83\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Fiziksel tepki süresi}
+Ölçümde durgunluktan yatay sallamaya geçiş kullanılmıştır. El ve LED aynı kadraja alındı. 1080p ağır çekim görüntülerinde ilk belirgin hareket ile LED’in yanması arasındaki kare farkı 240’a bölündü. Dışa aktarılan videoların oynatma hızı 30 kare/s idi. Sabit ağır çekim bölümünde ikinci videonun 18.480 karesi Pi günlüğünde 76,998 saniyeye karşılık geldi. İlk videoda da 16560 kare 68,998 saniyeye karşılık gelmiştir. Böylece iki dosyanın sabit hızlı bölümlerinde gerçek saniye başına 240 kare doğrulanmıştır. Başta ve sonda farklı hızda oynatılan kısımlar dışlanmıştır.
+
+İlk belirgin hareket karesi $k_h$, ışığın yandığı kare $k_l$ olmak üzere milisaniye cinsinden tepki süresi
+\begin{equation}
+t=1000(k_l-k_h)/240
+\end{equation}
+olarak hesaplanır. Örneğin ilk videoda 1783 ile 1972 arasındaki 189 kare 787,5 ms’ye karşılık gelir. Hareket başlangıcı, el bölgesindeki parlaklık değişiminden arka plan hareketi düşülerek tahmin edildi. İlk videoda kamera kayması nedeniyle bir geçiş dışarıda bırakıldı. Bir kare yaklaşık 4,17 ms sürer. Hareket başlangıcının seçimi ek belirsizlik yaratır.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\linewidth]{tepki.png}
+\caption{İki modelin fiziksel tepki dağılımı. Noktalar ayrı geçişleri, koyu çizgiler ortancaları gösterir. Yakın değerler dikey olarak ayrılmıştır.}\label{tepki}
+\end{figure}
+
+\subsection{Otomatik başlama ve hata kurtarma}
+Pi’de kullanıcı düzeyinde bir systemd servisi tanımlanmıştır. Kullanıcı yöneticisinin oturum açılmadan çalışması etkinleştirilmiştir. Yeniden başlatma öncesi ve sonrası açılış kimlikleri farklıdır. Servis elle komut verilmeden etkinleşmiş ve durgun tahminleri üretmiştir.
+
+Pi, bir saniye boyunca geçerli ölçüm alamazsa LED’i söndürmeyi dener. Günlüğe hata kaydı ekler, bağlantıyı kapatır ve iki saniye sonra yeniden açar. Eski pencere ve oylar korunmaz. Komut hattı koparsa Pi’nin kapatma komutu ulaşamaz. ESP32 son geçerli LED komutundan yaklaşık 1,5 saniye sonra ışığı söndürür. Açılışta sensör yoksa hata iletisi gönderir.
+
+İlk USB kesintisinden sonra sensörün açılışta bulunamaması veri akışını durdurmuştur. ESP32 yazılımına 500 ms arayla yeniden deneme eklenmiştir. Test tekrarlandığında son port açılışı 15:43:53,923’te, ilk çıkarım 15:43:54,413’te ve kararlı durgun kararı 15:43:54,913’te kaydedilmiştir. Servisin süreç numarası 1295 olarak kalmıştır. Ölçülen 990 ms son port açılışından başlar. Kablonun fiziksel olarak takıldığı an ayrıca ölçülmemiştir.
+
+\section{Tartışma}
+Tablo~\ref{sure} kısa modelin tek başına çıkarım süresinin biraz daha uzun olduğunu gösterir. Buna karşılık fiziksel tepki ortancası 35,42 ms daha kısadır. İki modelde de karar aralığı 500 ms’dir. Durgunluktan çıkmak için en az iki hareket oyu gerekir. Hareketin pencere içindeki başlangıç anı beklemeyi etkiler. Yaklaşık 2 ms süren Pi işlemi toplam gecikmenin küçük bir bölümüdür. Modeli hızlandırmak tek başına bir sonraki karara kadar geçen beklemeyi ortadan kaldırmaz.
+
+Şekil~\ref{tepki} iki modelin tek tek geçişlerini gösterir. Yarım saniyelik pencerede 10 geçişin ortancası 781,25 ms, en uzun süre 983,33 ms oldu. Bir saniyelik pencerede 13 geçişin ortancası 816,67 ms, en uzun süre 995,83 ms oldu. Dağılımlar büyük ölçüde örtüşüyor. Yaklaşık 35 ms fark, tek kullanıcıyla yapılan bu denemeler için geçerlidir. Deney ilk LED yanışına odaklanmıştır. Dönüş başlangıcı ve durma gecikmesi ayrı ölçülmemiştir. Yeni bir deneyde karar adımı kısaltılarak yanlış tetikleme ile tepki birlikte incelenebilir.
+
+Eğitimde dönüş kaydı sayısının diğer sınıfların yarısı kadar olması ve sensörün elde tutulması sonuçları etkileyebilir. Aynı kayıtlar açı kuralı geliştirilirken de incelenmiştir. Bu nedenle model doğruluğu son LED kararının bağımsız doğrulaması olarak yorumlanamaz. Başka bir katılımcı, sabit bir sensör yuvası ve farklı günlere ayrılmış oturumlar daha güçlü bir sınama sağlar.
+
+\section{Sonuç}
+Test doğruluğu 3,47 yüzde puan daha yüksek olan 25 örnekli model seçildi. Yeni kişilerle ve farklı günlerde hem sınıflandırıcı hem de LED kararları yeniden sınanmalıdır. Canlı denemede üç farklı LED davranışı görülmüş ve bağlantı kesilmesinden sonra veri akışı kendiliğinden geri gelmiştir.
+
+\begin{thebibliography}{5}
+\bibitem{uci} J. L. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto ve X. Parra, “Human Activity Recognition Using Smartphones,” UCI Machine Learning Repository, 2013, doi: 10.24432/C54S4K.
+\bibitem{banos} O. Banos, J. M. Galvez, M. Damas, H. Pomares ve I. Rojas, “Window size impact in human activity recognition,” Sensors, cilt 14, sayı 4, ss. 6474--6499, 2014, doi: 10.3390/s140406474.
+\bibitem{deh} A. Dehghani, O. Sarbishei, T. Glatard ve E. Shihab, “A quantitative comparison of overlapping and non-overlapping sliding windows for human activity recognition using inertial sensors,” Sensors, cilt 19, sayı 22, makale 5026, 2019, doi: 10.3390/s19225026.
+\bibitem{breiman} L. Breiman, “Random forests,” Machine Learning, cilt 45, sayı 1, ss. 5--32, 2001.
+\bibitem{sk} F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion, O. Grisel, M. Blondel vd., “Scikit-learn: Machine learning in Python,” Journal of Machine Learning Research, cilt 12, ss. 2825--2830, 2011.
+\end{thebibliography}
+\section*{Yapay Zekâ Kullanım Beyanı}
+Ders şablonu ve vize yazılımı temel alınmıştır. ESP32 hata kurtarma kodu, Python ile veri toplama, eğitim, çıkarım, test ve ölçüm betikleri ile rapor ve sunumun hazırlanmasında OpenAI Codex kullanılmıştır. Kayıtlar ve deney videoları fiziksel düzenekten alınmıştır.
+\end{document}

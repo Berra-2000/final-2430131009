@@ -1,0 +1,16 @@
+dosya,sinif,kisi,tarih,not,durum
+durgun/20261221_145805.csv,durgun,K1,2026-12-21T14:58:05.221576+03:00,"1. oturum, el sabit, kayıt 1",kabul
+durgun/20261221_145901.csv,durgun,K1,2026-12-21T14:59:01.560853+03:00,"1. oturum, el sabit, kayıt 2",kabul
+durgun/20261221_150006.csv,durgun,K1,2026-12-21T15:00:06.639603+03:00,"1. oturum, el sabit, kayıt 3",kabul
+durgun/20261221_150130.csv,durgun,K1,2026-12-21T15:01:30.717579+03:00,"1. oturum, el sabit, kayıt 4",kabul
+durgun/20261221_150230.csv,durgun,K1,2026-12-21T15:02:30.395819+03:00,"1. oturum, el sabit, kayıt 5, test",kabul
+sallama/20261221_150442.csv,sallama,K1,2026-12-21T15:04:42.673776+03:00,"1. oturum, yatay sallama, orta hız, kayıt 1",kabul
+sallama/20261221_150559.csv,sallama,K1,2026-12-21T15:05:59.977732+03:00,"1. oturum, yatay sallama, daha hızlı tempo hedefi, kayıt 2",kabul
+sallama/20261221_150720.csv,sallama,K1,2026-12-21T15:07:20.800092+03:00,"1. oturum, yatay sallama, yavaş tempo hedefi, kayıt 3",kabul
+sallama/20261221_150816.csv,sallama,K1,2026-12-21T15:08:16.321230+03:00,"1. oturum, yatay sallama, normal tempo, kayıt 4",kabul
+sallama/20261221_150910.csv,sallama,K1,2026-12-21T15:09:10.521578+03:00,"1. oturum, yatay sallama, doğal tempo, kayıt 5, test",kabul
+donus/20261221_151020.csv,donus,K1,2026-12-21T15:10:20.402234+03:00,"1. oturum, ön kol dönüşü, orta tempo, kayıt 1",kabul
+donus/20261221_151127.csv,donus,K1,2026-12-21T15:11:27.722133+03:00,"1. oturum, ön kol dönüşü, yavaş tempo hedefi, kayıt 2",kabul
+donus/20261221_151221.csv,donus,K1,2026-12-21T15:12:21.961981+03:00,"1. oturum, ön kol dönüşü, normal tempo, kayıt 3, Y jiroskopunda 2 sınır örneği",red
+donus/20261221_151331.csv,donus,K1,2026-12-21T15:13:31.901506+03:00,"1. oturum, ön kol dönüşü, kontrollü yavaş tempo, kayıt 4, Y jiroskopunda 13 sınır örneği",red
+donus/20261221_151434.csv,donus,K1,2026-12-21T15:14:34.521036+03:00,"1. oturum, ön kol dönüşü, 3 saniyelik çevrim hedefi, kayıt 5, test",kabul

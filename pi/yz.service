@@ -1,0 +1,9 @@
+[Unit]
+Description=F1 MPU6050 hareket tanima
+[Service]
+WorkingDirectory=%h/final-2430131009/pi
+ExecStart=%h/yz/bin/python cikarim.py --pencere 25
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=default.target

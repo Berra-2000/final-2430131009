@@ -1,0 +1,20 @@
+2026-12-21T15:36:33+03:00
+[Önceki açılış kimliği gizlendi]
+MainPID=2847
+ActiveState=active
+UnitFileState=enabled
+2026-12-21 15:36:33,700 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.6 Pi=1.982 ms
+2026-12-21T15:38:36+03:00
+[Yeni açılış kimliği gizlendi]
+ 15:38:36 up 0 min,  3 users,  load average: 0.43, 0.11, 0.04
+Linger=yes
+MainPID=1295
+NRestarts=0
+ActiveState=active
+UnitFileState=enabled
+ActiveEnterTimestamp=Mon 2026-12-21 15:38:02 +03
+-- No entries --
+2026-12-21 15:38:35,827 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.6 Pi=1.318 ms
+2026-12-21 15:38:36,327 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.6 Pi=1.284 ms
+2026-12-21 15:38:37,827 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.6 Pi=1.279 ms
+2026-12-21 15:38:38,327 INFO Ham=durgun p=1.000 karar=durgun LED=0 aci=0.6 Pi=1.291 ms

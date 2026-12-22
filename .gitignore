@@ -1,0 +1,7 @@
+__pycache__/
+*.log*
+.DS_Store
+esp32/build/
+esp32/sdkconfig*
+!esp32/sdkconfig.defaults
+.venv/

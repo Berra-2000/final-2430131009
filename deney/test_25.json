@@ -1,0 +1,77 @@
+{
+  "pencere": 25,
+  "adim": 25,
+  "etiketler": [
+    "durgun",
+    "sallama",
+    "donus"
+  ],
+  "egitim": [
+    "durgun/20261221_145805.csv",
+    "durgun/20261221_145901.csv",
+    "durgun/20261221_150006.csv",
+    "durgun/20261221_150130.csv",
+    "sallama/20261221_150442.csv",
+    "sallama/20261221_150559.csv",
+    "sallama/20261221_150720.csv",
+    "sallama/20261221_150816.csv",
+    "donus/20261221_151020.csv",
+    "donus/20261221_151127.csv"
+  ],
+  "test": [
+    "durgun/20261221_150230.csv",
+    "sallama/20261221_150910.csv",
+    "donus/20261221_151434.csv"
+  ],
+  "matris": [
+    [
+      50,
+      0,
+      0
+    ],
+    [
+      0,
+      49,
+      1
+    ],
+    [
+      0,
+      4,
+      46
+    ]
+  ],
+  "olcut": {
+    "durgun": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 50.0
+    },
+    "sallama": {
+      "precision": 0.9245283018867925,
+      "recall": 0.98,
+      "f1-score": 0.9514563106796117,
+      "support": 50.0
+    },
+    "donus": {
+      "precision": 0.9787234042553191,
+      "recall": 0.92,
+      "f1-score": 0.9484536082474226,
+      "support": 50.0
+    },
+    "accuracy": 0.9666666666666667,
+    "macro avg": {
+      "precision": 0.9677505687140372,
+      "recall": 0.9666666666666667,
+      "f1-score": 0.9666366396423447,
+      "support": 150.0
+    },
+    "weighted avg": {
+      "precision": 0.9677505687140372,
+      "recall": 0.9666666666666667,
+      "f1-score": 0.9666366396423448,
+      "support": 150.0
+    }
+  },
+  "onnx_uyum": 150
+}

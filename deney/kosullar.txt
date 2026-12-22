@@ -1,0 +1,60 @@
+2026-12-21 15:16:14.945918 Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41 3.13.5 onnxruntime 1.32.0 intra/inter 1
+cat /proc/device-tree/model Raspberry Pi 4 Model B Rev 1.2
+head -1 /proc/meminfo MemTotal:        3886840 kB
+cat /etc/os-release PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+vcgencmd measure_temp temp=54.5'C
+vcgencmd get_throttled throttled=0x0
+2026-12-21 15:16:15.181739 Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41 3.13.5 onnxruntime 1.32.0 intra/inter 1
+cat /proc/device-tree/model Raspberry Pi 4 Model B Rev 1.2
+head -1 /proc/meminfo MemTotal:        3886840 kB
+cat /etc/os-release PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+vcgencmd measure_temp temp=54.0'C
+vcgencmd get_throttled throttled=0x0
+2026-12-21 15:33:02.814308 Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41 3.13.5 onnxruntime 1.32.0 intra/inter 1
+cat /proc/device-tree/model Raspberry Pi 4 Model B Rev 1.2
+head -1 /proc/meminfo MemTotal:        3886840 kB
+cat /etc/os-release PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+vcgencmd measure_temp temp=52.5'C
+vcgencmd get_throttled throttled=0x0
+2026-12-21 15:33:03.051608 Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41 3.13.5 onnxruntime 1.32.0 intra/inter 1
+cat /proc/device-tree/model Raspberry Pi 4 Model B Rev 1.2
+head -1 /proc/meminfo MemTotal:        3886840 kB
+cat /etc/os-release PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+vcgencmd measure_temp temp=53.0'C
+vcgencmd get_throttled throttled=0x0
