@@ -56,3 +56,19 @@ ax.plot([4.27,4.27],[2.15,1.1],color=ink,lw=1.5)
 arrow((4.3,1.1),(2.02,1.1));ax.text(3.15,1.42,'GPIO4',ha='center')
 ax.text(1.25,1.1,'LED',ha='center',va='center',fontsize=13,weight='bold',color=orange)
 save('akis')
+
+# Bağımsız test, ham ve son karar. Belirsizler paydada kalır.
+with open('../deney/bagimsiz_test/tahminler.csv') as f:
+    tahmin=list(csv.DictReader(f))
+fig,ax=plt.subplots(figsize=(6,2.6))
+for n,y in [('25',1),('50',0)]:
+    grup=[r for r in tahmin if r['pencere']==n]
+    for dy,key,col in [(.19,'ham_tahmin',orange),(-.19,'son_karar',teal)]:
+        acc=100*sum(r['gercek']==r[key] for r in grup)/len(grup)
+        ax.barh(y+dy,acc,.31,color=col)
+        ax.text(acc-1.4,y+dy,('%'+format(acc,'.2f')).replace('.',','),ha='right',va='center',color='white',weight='bold')
+ax.set(xlim=(0,100),yticks=[1.19,.81,.19,-.19],
+       yticklabels=['0,5 s   Ham','Nihai','1 s   Ham','Nihai'],xlabel='Tüm pencerelerde doğruluk (%)')
+ax.set_axisbelow(True)
+ax.grid(axis='x',alpha=.25)
+save('bagimsiz')

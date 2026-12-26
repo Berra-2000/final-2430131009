@@ -1,0 +1,9 @@
+MPU6050 ile Gerçek Zamanlı Hareket Sınıflandırma
+Ayşe Berra Özdamar · 2430131009
+İleri Gömülü Sistemler · Dr. Murat Sürücü
+
+Demo videosu
+https://youtube.com/shorts/mwbZaM5R_Fs
+
+GitHub
+https://github.com/Berra-2000/final-2430131009

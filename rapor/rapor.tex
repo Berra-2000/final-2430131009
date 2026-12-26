@@ -16,7 +16,7 @@
 2430131009 \quad Dr. Murat Sürücü}}
 \maketitle
 \begin{abstract}
-Bu çalışma, elde taşınan bir sensörden alınan ivme ve açısal hız ölçümleriyle üç hareket durumunu ayırt etmeyi amaçlar. Sistem durgunluğu, yatay sallamayı ve ön kol dönüşünü tek bir ışıkla kullanıcıya bildirir. ESP32, MPU6050 sensöründen saniyede elli örnek alır ve ölçümleri seri bağlantı üzerinden Raspberry Pi 4’e gönderir. Pi, her pencere için altı eksenden ve ivme büyüklüğünden yirmi sekiz istatistiksel özellik çıkarır. Rastgele orman sınıflandırıcısı bu özelliklerden sınıf olasılıklarını hesaplar. Tek bir hatalı tahminin ışığı yakmasını önlemek için karar aşamasında güven eşiği ve çoğunluk oylaması kullanılır. Değerlendirme planı her hareketin son kaydını eğitim kümesinden ayrı tutar. Böylece örtüşen pencereler nedeniyle aynı ölçümün hem eğitimde hem testte bulunması engellenir. Deney, karar aralığını sabit tutarak iki farklı pencere uzunluğunu karşılaştırır. Tek katılımcıdan alınan 15 kaydın ikisi jiroskop sınırına ulaştığı için dışarıda bırakıldı. Yarım saniyelik model 150 test penceresinin 145’ini (\%96,67), bir saniyelik model 147 pencerenin 137’sini (\%93,20) doğru tanıdı. Canlı kullanımda sallamanın dönüşle karışmasını azaltmak için jiroskop verisiyle ek bir kontrol uygulandı. Bu oranlar ek kontrol öncesindeki model tahminlerini gösterir. Durgunluktan sallamaya geçişte ortanca fiziksel tepki süresi yarım saniyelik modelde 781 ms, bir saniyelik modelde 817 ms olarak ölçüldü.
+Bu çalışma, MPU6050 ölçümlerinden durgunluk, yatay sallama ve ön kol dönüşünü ayırt eden bir gömülü sistemin aynı katılımcıda farklı günlerdeki başarısını incelemektedir. ESP32, saniyede 50 ölçümü Raspberry Pi 4’e iletir. Pi, 28 istatistiksel özellikten rastgele orman tahminleri üretir. Canlı kararda hareket olasılığı, jiroskoptan hesaplanan açı değişimi ve çoğunluk oylaması birlikte kullanılır. İlk gün alınan 15 kayıttan ikisi ölçüm sınırı nedeniyle dışlanmış, on kayıt eğitim ve üç kayıt test için kullanılmıştır. İlk testte yarım saniyelik modelin doğruluğu \%96,67, bir saniyelik modelin doğruluğu \%93,20 olmuştur. Beş gün sonra aynı kişiden alınan 12 kayıt, modeller yeniden eğitilmeden değerlendirilmiştir. Bu kayıtlarda ham doğruluklar sırasıyla \%68,50 ve \%90,31, nihai karar doğrulukları ise \%96,33 ve \%97,28 bulunmuştur. Belirsiz kararlar başarısız sayılmıştır. İlk gün durgunluktan sallamaya geçişte ölçülen ortanca fiziksel tepki süreleri sırasıyla 781 ve 817 milisaniyedir. Canlı serviste yarım saniyelik model korunmuştur. Farklı gün testinde bir saniyelik model daha yüksek nihai doğruluk sağlamıştır. Bulgular yalnızca aynı katılımcının iki oturumunu kapsamaktadır.
 \end{abstract}
 \begin{IEEEkeywords}
 hareket tanıma, gömülü sistemler, rastgele orman, tepki süresi
@@ -56,7 +56,7 @@ ESP32 DEVKIT V1 kartında SDA için GPIO21, SCL için GPIO22 kullanılır. Sens�
 \subsection{Toplama ve kalite kontrolü}
 Durgunlukta el desteklenmiş, sallamada ön kol yatay taşınmış, dönüşte dirsek sabit tutularak avuç içi sırayla yukarı ve aşağı çevrilmiştir. Her kayıt 25 saniye sürmüştür. Her dosyada ilk ve son örneğin zaman damgaları arasındaki fark yaklaşık 24,98 saniyedir. Katılımcı kodu, tarih, hareket ve kabul durumu kayıt defterine yazılmıştır.
 
-K1 kodlu katılımcı sensörü elinde tuttu. Tek oturumda farklı hızlarda 18.750 örnek toplandı. Üçüncü ve dördüncü dönüş kayıtlarında Y jiroskopu 2 ve 13 örnekte sınırına ulaştı. Bu kayıtlar saklandı. Kalan 13 kaydın 10’u eğitim, 3’ü test için kullanıldı. Kırpılma, pencerenin uç değerlerini ve standart sapmasını etkileyebileceğinden bu iki kayıt analize katılmamıştır. Şekil~\ref{hareket} bir eksendeki üç farklı örüntüyü aynı ölçekte karşılaştırır.
+21 Aralık 2026 tarihinde K1 kodlu katılımcı sensörü elinde tuttu. İlk oturumda farklı hızlarda 18.750 örnek toplandı. Üçüncü ve dördüncü dönüş kayıtlarında Y jiroskopu 2 ve 13 örnekte sınırına ulaştı. Bu kayıtlar saklandı. Kalan 13 kaydın 10’u eğitim, 3’ü test için kullanıldı. Kırpılma, pencerenin uç değerlerini ve standart sapmasını etkileyebileceğinden bu iki kayıt analize katılmamıştır. Şekil~\ref{hareket} bir eksendeki üç farklı örüntüyü aynı ölçekte karşılaştırır.
 
 \begin{figure}[!ht]
 \centering\includegraphics[width=\linewidth]{hareket.png}
@@ -64,7 +64,7 @@ K1 kodlu katılımcı sensörü elinde tuttu. Tek oturumda farklı hızlarda 18.
 \end{figure}
 
 \begin{table}[!ht]\centering
-\caption{Kayıtların sınıfa göre ayrımı}\label{veri}
+\caption{İlk gün kayıtlarının sınıfa göre ayrımı}\label{veri}
 \begin{tabular}{lrrrrr}\toprule
 Sınıf & Alınan & Dışlanan & Eğitim & Test & Test süresi\\\midrule
 Durgun &5&0&4&1&25 s\\
@@ -107,7 +107,7 @@ Olasılık koşullarını karşılamayan pencere belirsizdir. Son üç oydan iki
 \subsection{Model başarısı}
 Tablo~\ref{cm} ham sınıflandırıcı tahminlerini gösterir. Satırlar gerçek sınıflar, ilk üç sayı tahmin sayılarıdır. Kesinlik, ilgili sınıfa atanan pencerelerden doğru olanların oranıdır. Duyarlılık ise o sınıftaki gerçek örneklerin ne kadarının bulunduğunu gösterir.
 \begin{table}[!ht]\centering
-\caption{Karışıklık matrisleri ve sınıf ölçütleri}\label{cm}
+\caption{İlk gün ham model sonuçları}\label{cm}
 \begin{tabular}{lrrrrr}\toprule
 Gerçek & Durgun & Sallama & Dönüş & Kesinlik & Duyarlılık\\\midrule
 \multicolumn{6}{l}{\textit{25 örnek, doğruluk 145/150 (\%96,67)}}\\
@@ -122,11 +122,13 @@ Dönüş &0&8&41&0,953&0,837\\\bottomrule
 
 İki model de durgun kayıtta hata yapmamıştır. Uzun penceredeki on hatanın sekizi, kısa penceredeki beş hatanın dördü dönüşün sallama sanılmasından kaynaklanmıştır. Dönüş duyarlılığı \%83,67’den \%92’ye çıkmıştır. Bu oranlar sonradan eklenen açı denetimi ve oylama öncesindeki tahminlere aittir.
 
+İlk testte sınıf F1 değerlerinin aritmetik ortalaması 25 örnekte 0,9666 ve 50 örnekte 0,9317’dir. Sınıf sayıları dengeli olsa da bu ölçüt kesinlik ve duyarlılık arasındaki ilişkiyi de yansıtır.
+
 \subsection{Pi üzerindeki zaman ölçümleri}
 Pi 4 Model B (4 GB), Debian 13, Python 3.13.5 ve ONNX Runtime 1.32.0 kullanıldı. Sıcaklık 52,5–53 °C, kısıtlama kodu 0x0 idi. Tek iş parçacığıyla 20 ısınma çağrısından sonra 300 çıkarım ölçülür. Pi içi süre son satırın okunmasıyla başlar ve LED komutunun yazılmasıyla biter. Fiziksel tepki için ilk hareket ile ışığın yanması arasındaki kare farkı çekim hızına bölünür. Hazır özellik vektörleriyle yapılan çıkarım ölçümü yalnızca model çağrısını içerir. Pi içi ölçüm ise özellik hesabı, karar ve seri hatta yazma işlemlerini kapsar. Sayaç olarak Python’un yüksek çözünürlüklü \texttt{perf\_counter} işlevi kullanılmıştır.
 
 \begin{table}[!ht]\centering
-\caption{Pencere uzunluğu ve ölçülen süreler}\label{sure}
+\caption{İlk gün ölçümleri ve ham doğruluk}\label{sure}
 \begin{tabular}{lrr}\toprule
 Ölçüt & 0,5 s & 1 s\\\midrule
 Doğruluk (\%) &96,67&93,20\\
@@ -161,15 +163,96 @@ Pi, bir saniye boyunca geçerli ölçüm alamazsa LED’i söndürmeyi dener. G�
 
 İlk USB kesintisinden sonra sensörün açılışta bulunamaması veri akışını durdurmuştur. ESP32 yazılımına 500 ms arayla yeniden deneme eklenmiştir. Test tekrarlandığında son port açılışı 15:43:53,923’te, ilk çıkarım 15:43:54,413’te ve kararlı durgun kararı 15:43:54,913’te kaydedilmiştir. Servisin süreç numarası 1295 olarak kalmıştır. Ölçülen 990 ms son port açılışından başlar. Kablonun fiziksel olarak takıldığı an ayrıca ölçülmemiştir.
 
+\section{Farklı Gün Testi}
+\subsection{Bağımsız kayıtlar}
+26 Aralık 2026’da aynı katılımcıdan 12 yeni dosyada toplam 15.000 ölçüm alınmıştır. Üç durgun, üç sallama, üç ilk dönüş ve üç kontrollü dönüş kaydı ayrı bir dizinde tutulmuştur. Sensör son aşamada sabitlenmiştir. İlk gün verileri sabit montaj deneyi olarak yorumlanmamalıdır. Gün, tutuş ve uygulama temposunun etkileri bu tasarımda birbirinden ayrılamaz.
+
+İkinci gün verileri eğitime alınmamıştır. Mevcut ONNX dosyaları ve canlı karar parametreleri değiştirilmeden her kayıt başında karar geçmişi sıfırlanarak çevrimdışı çıkarım yapılmıştır. Her pencerenin yalnızca son 25 örneği jiroskop geçmişine eklenmiştir. İlk oy tek başına çoğunluk oluşturamadığından her dosyanın ilk kararı belirsizdir. Sürekli çalışan bir uygulamanın davranışı bu başlangıç koşulundan farklı olabilir.
+
+\begin{table}[!ht]\centering
+\caption{İkinci gün karışıklık matrisleri. Satırlar gerçek sınıfı, son sütun belirsiz kararları gösterir.}\label{gun}
+\begin{tabular}{llrrrr}\toprule
+Pencere & Gerçek & Durgun & Sallama & Dönüş & Belirsiz\\\midrule
+\multicolumn{6}{l}{\textit{Ham rastgele orman}}\\
+0,5 s & Durgun &150&0&0&0\\
+ & Sallama &0&6&144&0\\
+ & Dönüş &0&45&255&0\\
+1 s & Durgun &147&0&0&0\\
+ & Sallama &0&96&51&0\\
+ & Dönüş &0&6&288&0\\\midrule
+\multicolumn{6}{l}{\textit{Nihai karar}}\\
+0,5 s & Durgun &147&0&0&3\\
+ & Sallama &0&147&0&3\\
+ & Dönüş &0&8&284&8\\
+1 s & Durgun &144&0&0&3\\
+ & Sallama &0&144&0&3\\
+ & Dönüş &0&0&284&10\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[!ht]\centering
+\caption{26 Aralık sonuçları. Yüzdelerde payda tüm pencerelerdir.}\label{ozet}
+\begin{tabular}{lrr}\toprule
+Ölçüt & 0,5 s & 1 s\\\midrule
+Pencere sayısı &600&588\\
+Ham doğru sayısı &411&531\\
+Ham doğruluk (\%) &68,50&90,31\\
+Ham makro F1 &0,5964&0,8937\\
+Nihai doğru sayısı &578&572\\
+Nihai doğruluk (\%) &96,33&97,28\\
+Nihai makro F1 &0,9755&0,9874\\
+Yanlış sınıf / belirsiz &8 / 14&0 / 16\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Karar mekanizmasının etkisi}
+Tablo~\ref{gun} ve Tablo~\ref{ozet} doğrudan tahmin satırlarından hesaplanmıştır. Belirsiz sonuçlar doğruluk paydasında kalır ve doğru sayılmaz. Makro F1 yalnız üç gerçek sınıfın F1 değerlerinin ortalamasıdır. Belirsiz karar, gerçek sınıf için yanlış negatif oluşturur. Gerçek bir dördüncü sınıf olarak değerlendirilmez.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=\linewidth]{bagimsiz.png}
+\caption{Aynı katılımcının ikinci gününde ham model ile nihai kararın karşılaştırması. İki aşama aynı pencereleri kullanır.}\label{katki}
+\end{figure}
+
+Kısa model 150 sallama penceresinin 144’ünü dönüş olarak etiketlemiştir. Tam karar mekanizmasıyla 147 sallama doğru bulunmuş ve üçü belirsiz kalmıştır. Şekil~\ref{katki} üzerinde görülen artış kısa modelde 27,83, uzun modelde 6,97 yüzde puandır. Uzun modelde başka bir sınıfa atanmış örnek bulunmamasına karşın 16 belirsiz karar vardır. Bu nedenle nihai doğruluk \%100 değildir.
+
+İkinci oturumda pencerelerin yarısı dönüş sınıfındadır. İlk oturumun dengeli testinden farklı olan bu dağılım, doğrulukların günler arası karşılaştırmasını etkiler. Makro F1 her sınıfa eşit ağırlık verir. Aynı dosyanın komşu pencereleri bağımsız katılımcı tekrarları değildir.
+
+\subsection{Jiroskop ölçüm sınırına yakınlık}
+Üç açısal hız bileşeninden en az birinin mutlak değeri 249 derece/s veya daha fazlaysa zaman örneği bir kez sayılmıştır. Tablo~\ref{sinir} her sütunda dosya başına 1250 örnek üzerinden hesaplanmıştır. Bu ölçüt kesin donanım doygunluğunu kanıtlamaz. İkinci günün altı dönüş kaydı da sonuca dahil edilmiştir.
+\begin{table}[!ht]\centering
+\caption{Dönüşte sınıra yakın örnek sayısı ve oranı}\label{sinir}
+\begin{tabular}{lrr}\toprule
+Kayıt & İlk dönüş & Kontrollü dönüş\\\midrule
+01 &114 (\%9,12)&2 (\%0,16)\\
+02 &39 (\%3,12)&33 (\%2,64)\\
+03 &626 (\%50,08)&2 (\%0,16)\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Keşifsel Analizler}
+\subsection{Karar adımlarının karşılaştırılması}
+İlk günün ayrılmış kayıtları dört yöntemle yeniden işlenmiştir. A doğrudan en yüksek sınıf olasılığını seçer. B önce durgun ve hareket gruplarını 0,55 eşiğiyle değerlendirir, ardından hareket grubunda daha olası sınıfı seçer. C bu adaylara oylama ve kısa süreli karar koruması ekler. D canlı sistemin tam karar kuralını uygular.
+\begin{table}[!ht]\centering
+\caption{İlk gün keşifsel ablasyon doğrulukları (\%)}\label{abl}
+\begin{tabular}{lrr}\toprule
+Yöntem & 0,5 s & 1 s\\\midrule
+A. Ham model &96,67&93,20\\
+B. Grup eşiği &96,67&93,20\\
+C. Eşik ve oylama &98,00&91,16\\
+D. Tam karar &96,00&95,24\\\bottomrule
+\end{tabular}\end{table}
+
+Tablo~\ref{abl} kısa pencerede C’nin, uzun pencerede D’nin daha yüksek doğruluk verdiğini gösterir. D, C’den farklı olarak dönüş adayı için geniş açı ile en az 0,40 dönüş olasılığını birlikte arar. Dolayısıyla C ile D arasındaki fark yalnızca jiroskop kontrolüne bağlanamaz. Bu değerlendirme parametrelerin incelendiği ilk gün kayıtları üzerinde yapıldığı için keşifseldir.
+
+\subsection{Grup olasılığı eşiği}
+Durgunluk olasılığı ve iki hareket olasılığının toplamı için \%50’den \%95’e beş yüzde puanlık adımlarla on eşik denenmiştir. İki pencere için toplam 20 koşul incelenmiştir. Bu analizde oylama ve açı denetimi uygulanmamıştır. \%55–90 aralığında doğruluklar sırasıyla \%96,67 ve \%93,20 olarak kalmıştır. \%95’te kısa modelde tek belirsiz sonuç nedeniyle doğruluk \%96,00’a düşmüş, uzun model değişmemiştir. Canlı eşik 0,55 olarak korunmuştur.
+
 \section{Tartışma}
 Tablo~\ref{sure} kısa modelin tek başına çıkarım süresinin biraz daha uzun olduğunu gösterir. Buna karşılık fiziksel tepki ortancası 35,42 ms daha kısadır. İki modelde de karar aralığı 500 ms’dir. Durgunluktan çıkmak için en az iki hareket oyu gerekir. Hareketin pencere içindeki başlangıç anı beklemeyi etkiler. Yaklaşık 2 ms süren Pi işlemi toplam gecikmenin küçük bir bölümüdür. Modeli hızlandırmak tek başına bir sonraki karara kadar geçen beklemeyi ortadan kaldırmaz.
 
 Şekil~\ref{tepki} iki modelin tek tek geçişlerini gösterir. Yarım saniyelik pencerede 10 geçişin ortancası 781,25 ms, en uzun süre 983,33 ms oldu. Bir saniyelik pencerede 13 geçişin ortancası 816,67 ms, en uzun süre 995,83 ms oldu. Dağılımlar büyük ölçüde örtüşüyor. Yaklaşık 35 ms fark, tek kullanıcıyla yapılan bu denemeler için geçerlidir. Deney ilk LED yanışına odaklanmıştır. Dönüş başlangıcı ve durma gecikmesi ayrı ölçülmemiştir. Yeni bir deneyde karar adımı kısaltılarak yanlış tetikleme ile tepki birlikte incelenebilir.
 
-Eğitimde dönüş kaydı sayısının diğer sınıfların yarısı kadar olması ve sensörün elde tutulması sonuçları etkileyebilir. Aynı kayıtlar açı kuralı geliştirilirken de incelenmiştir. Bu nedenle model doğruluğu son LED kararının bağımsız doğrulaması olarak yorumlanamaz. Başka bir katılımcı, sabit bir sensör yuvası ve farklı günlere ayrılmış oturumlar daha güçlü bir sınama sağlar.
+İlk gün eğitiminde dönüş kaydı sayısı diğer sınıfların yarısıdır. Açı kuralını geliştirirken ilk gün kayıtları da incelenmiştir. Bu nedenle o günün ham model başarısı son LED kararının bağımsız doğrulaması sayılamaz. İkinci gün kayıtları farklı bir oturumu sınar. Yeni bir katılımcı değerlendirilmemiştir. İkinci gün için yeni fiziksel tepki veya bağımsız UART onay gecikmesi ölçülmemiştir.
 
 \section{Sonuç}
-Test doğruluğu 3,47 yüzde puan daha yüksek olan 25 örnekli model seçildi. Yeni kişilerle ve farklı günlerde hem sınıflandırıcı hem de LED kararları yeniden sınanmalıdır. Canlı denemede üç farklı LED davranışı görülmüş ve bağlantı kesilmesinden sonra veri akışı kendiliğinden geri gelmiştir.
+İlk gün 25 örnekli modelin ham doğruluğu 3,47 yüzde puan daha yüksek ve fiziksel tepki ortancası yaklaşık 35 ms daha kısadır. Canlı servis bu modelle çalışmaya devam etmektedir. Farklı gün testinde ise 50 örnekli model hem ham hem de nihai doğrulukta daha yüksek sonuç vermiştir. Nihai fark yaklaşık 0,95 yüzde puandır. Bu bulgular pencere seçiminin test koşuluna bağlı olduğunu göstermektedir.
 
 \begin{thebibliography}{5}
 \bibitem{uci} J. L. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto ve X. Parra, “Human Activity Recognition Using Smartphones,” UCI Machine Learning Repository, 2013, doi: 10.24432/C54S4K.
@@ -179,5 +262,5 @@ Test doğruluğu 3,47 yüzde puan daha yüksek olan 25 örnekli model seçildi. 
 \bibitem{sk} F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion, O. Grisel, M. Blondel vd., “Scikit-learn: Machine learning in Python,” Journal of Machine Learning Research, cilt 12, ss. 2825--2830, 2011.
 \end{thebibliography}
 \section*{Yapay Zekâ Kullanım Beyanı}
-Ders şablonu ve vize yazılımı temel alınmıştır. ESP32 hata kurtarma kodu, Python ile veri toplama, eğitim, çıkarım, test ve ölçüm betikleri ile rapor ve sunumun hazırlanmasında OpenAI Codex kullanılmıştır. Kayıtlar ve deney videoları fiziksel düzenekten alınmıştır.
+Ders şablonu ve vize yazılımı temel alınmıştır. ESP32 hata kurtarma kodu, Python ile veri toplama, eğitim, çıkarım, test ve ölçüm betikleri ile rapor ve sunumun hazırlanmasında OpenAI Codex kullanılmıştır. Bağımsız testin kontrolü ve sonuçların düzenlenmesinde de aynı araçtan yararlanılmıştır. Kayıtlar ve deney videoları fiziksel düzenekten alınmıştır.
 \end{document}

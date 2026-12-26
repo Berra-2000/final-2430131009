@@ -4,11 +4,30 @@ Ayşe Berra Özdamar, 2430131009 · İleri Gömülü Sistemler · Dr. Murat Sür
 
 [IEEE raporu](rapor/rapor.pdf) · [Sunum](rapor/sunum.pdf) · [Kayıt defteri](veri/kayit_defteri.csv) · [Ölçüm sonuçları](deney/odunlesim.csv)
 
-ESP32 DEVKIT V1, MPU6050’den 50 Hz hızla aldığı altı eksenli ölçümleri UART üzerinden Raspberry Pi 4’e iletir. Raspberry Pi, 28 özellikten oluşan her pencereyi ONNX Runtime ile sınıflandırır. Oylama ve jiroskop denetiminden geçen karar, ESP32 üzerindeki harici LED’e yansır.
+[YouTube demo videosu](https://youtube.com/shorts/mwbZaM5R_Fs) · [Bağımsız test tahminleri](deney/bagimsiz_test/tahminler.csv)
+
+## Amaç ve sistem mimarisi
+
+Sistem durgunluk, yatay sallama ve ön kol dönüşünü tek LED üzerinden gösterir. ESP32 DEVKIT V1, MPU6050’den 50 Hz hızla aldığı altı eksenli ölçümleri UART üzerinden Raspberry Pi 4’e iletir. Raspberry Pi, 28 özellikten oluşan her pencereyi ONNX Runtime ile sınıflandırır. Oylama ve jiroskop denetiminden geçen karar, ESP32 üzerindeki harici LED’e yansır.
 
 ![Sensörden LED’e veri ve komut akışı](rapor/sekiller/akis.png)
 
-## Deney sonuçları
+## Random Forest ve ONNX
+
+Üç ivme ve üç açısal hız bileşenine ivme büyüklüğü eklenir. Her sinyalin ortalaması, standart sapması, minimumu ve maksimumu hesaplanır. Eğitim ve çıkarım aynı [özellik kodunu](pi/ozellik.py) kullanır. Her pencere uzunluğu için 101 ağaçlı ayrı bir Random Forest eğitilmiştir (tohum 42). ONNX Runtime girişleri 28 özellik içerir. Adım 25 örnektir. 50 örnekli pencereler yarı yarıya örtüşür.
+
+| Pencere | Model | Eğitim / test penceresi (21 Aralık) | İlk test makro F1 | Dönüş duyarlılığı |
+|---|---|---:|---:|---:|
+| 0,5 s | [25 örnek, canlı](model/25/model.onnx) | 500 / 150 | 0,9666 | %92,00 |
+| 1 s | [50 örnek](model/model.onnx) | 490 / 147 | 0,9317 | %83,67 |
+
+## Veri toplama ve test ayrımı
+
+21 Aralık 2026’da K1, üç hareketten beşer adet 25 saniyelik kayıt üretti (18.750 örnek). Jiroskop sınırına gelen iki dönüş kaydı saklandı ve analiz dışında bırakıldı. [Eğitim kodu](pi/egit.py) yalnızca veri/kayit_defteri.csv içindeki kabul edilmiş kayıtları, pencerelemeden önce ayırır. Her sınıfın son geçerli dosyası test, kalan 10 dosya eğitim içindir. Matrisler [25 örnek](deney/test_25.json) ve [50 örnek](deney/test_50.json) dosyalarında yer alır.
+
+26 Aralık 2026 kayıtları [ayrı test dizininde](bagimsiz_test_20261226) saklanır. Aynı kişi üç durgun, üç sallama, üç ilk dönüş ve üç kontrollü dönüş kaydı üretti (15.000 örnek). Bunlar eğitim listesinde yoktur. Modeller ve eşikler değiştirilmedi.
+
+## İlk deney sonuçları · 21 Aralık 2026
 
 | Ölçüt | 0,5 s · 25 örnek | 1 s · 50 örnek |
 |---|---:|---:|
@@ -19,25 +38,65 @@ ESP32 DEVKIT V1, MPU6050’den 50 Hz hızla aldığı altı eksenli ölçümleri
 | Fiziksel tepki ortancası / en büyük (ms) | 781,25 / 983,33 | 816,67 / 995,83 |
 | Geçerli fiziksel geçiş | 10 | 13 |
 
-**Canlı servis 25 örnekli modeli kullanır.** Tek katılımcıdan tek oturumda alınan 15 kaydın ikisi jiroskop ölçüm sınırına ulaştığı için dışlandı. Eğitimde 10, testte 3 ayrı kayıt kullanıldı. Doğruluk, oylamadan önceki model tahminlerine aittir. Son karar kuralı aynı kayıtlarla incelendi. Yeni kullanıcı veya farklı gün başarısı ölçülmedi.
+**Canlı servis 25 örnekli modeli kullanır.** İlk test doğrulukları ham model tahminlerine aittir. Fiziksel tepki yalnızca durgunluktan sallamaya geçiş için ölçüldü. Bağımsız bir UART/ACK süresi veya ikinci gün fiziksel gecikmesi ölçülmedi.
 
 [İlk video ölçüm yöntemi](deney/IMG_3275.md) ve [ikinci video ölçüm yöntemi](deney/IMG_3276.md) ile [ham kare numaraları](deney/tepki_suresi.csv) depodadır. Ham ağır çekim dosyaları ve ayrı demo videosu bu depoya eklenmedi.
 
-## Sonuçları donanım olmadan doğrulama
+## Bağımsız test · 26 Aralık 2026
 
-    git clone https://github.com/Berra-2000/final-2430131009.git
-    cd final-2430131009
+| Ölçüt | 0,5 s | 1 s |
+|---|---:|---:|
+| Ham doğruluk | %68,50 (411/600) | %90,31 (531/588) |
+| Nihai doğruluk | %96,33 (578/600) | **%97,28 (572/588)** |
+| Ham makro F1 | 0,5964 | 0,8937 |
+| Nihai makro F1 | 0,9755 | 0,9874 |
+| Nihai yanlış sınıf / belirsiz | 8 / 14 | 0 / 16 |
+
+![İkinci gün ham ve nihai doğruluklar](rapor/sekiller/bagimsiz.png)
+
+Belirsiz kararlar başarısız sayılır. Makro F1 üç gerçek sınıfın ortalamasıdır. Dosya başında oy geçmişi sıfırlanır. Her kaydın ilk penceresi belirsizdir. Kısa modelde 150 sallama penceresinden 144’ü ham tahminde dönüş oldu. Nihai kararda 147 sallama doğru, 3 belirsiz çıktı. Uzun modelin 16 belirsiz sonucu vardır.
+
+Bir örnekte en az bir jiroskop ekseninin mutlak değeri 249 derece/s veya üzerindeyse o örnek bir kez sayıldı. Kronolojik ilk üç dönüşte oranlar %9,12, %3,12 ve %50,08 oldu. Kontrollü üç dönüşte %0,16, %2,64 ve %0,16 bulundu. Sınıra yakınlık kesin doygunluğu kanıtlamaz. Altı kayıt da değerlendirmede kaldı.
+
+## Keşifsel ablasyon ve eşik analizi
+
+21 Aralık test dosyalarından [ablasyon](deney/ablation_sonuclari.csv) ve [eşik taraması](deney/esik_analizi.csv) üretildi.
+
+| Yöntem | 0,5 s | 1 s |
+|---|---:|---:|
+| A · Ham model | %96,67 | %93,20 |
+| B · Grup eşiği | %96,67 | %93,20 |
+| C · Eşik ve oylama | %98,00 | %91,16 |
+| D · Tam karar | %96,00 | %95,24 |
+
+C hareket grubundaki yüksek olasılıklı sınıfı seçer. D dönüş adayında açı ve dönüş olasılığı koşullarını birlikte kullanır. Fark yalnız jiroskopa atfedilemez. Ayrı taramada durgunluk ve hareket grubu olasılık eşikleri %50–95 arasında beşer puan arayla denendi (2 × 10 koşul). %55–90 arasında doğruluk değişmedi. %95’te kısa modelde 1 belirsiz karar oluştu ve doğruluk %96 oldu. Canlı grup eşiği %55 olarak kaldı.
+
+## Sınırlılıklar
+
+Tek kişi iki ayrı günde ölçüldü. İlk gün sensör elde tutuldu, sabitleme son aşamada yapıldı. Gün, hareket hızı ve tutuş etkileri ayrılamaz. Yeni kişilere genelleme ölçülmedi. İkinci günün yarısı dönüş pencereleridir. İlk günkü dengeli test sonuçlarıyla karşılaştırırken sınıf dağılımını dikkate alın. İlk gün karar kuralını geliştirmek için de incelendi.
+
+## Mac · Eğitim çalıştırmadan tekrarlanabilirlik
+
+Teslim ZIP’ini açın. Terminal’de proje kökünden Python 3.12 ile çalıştırın.
+
     python3 -m venv .venv
     source .venv/bin/activate
     python -m pip install -r pi/gereksinimler.txt
-    python pi/test_f1.py
-    python pi/dogrula.py
+    python pi/sonuc_kontrol.py
+    python pi/bagimsiz_test.py
 
-İlk komut geçici sentetik verilerle yazılımı dener. İkinci test gerçek kayıtlarla geçici bir dizinde iki modeli yeniden eğitir. Kayıt ayrımı, matrisler, ONNX olasılıkları ve ham sürelerin özetleriyle uyuşmazlıkta hata verir. Depodaki modelleri değiştirmez. Doğrulama için Python 3.12, Pi üzerinde Python 3.13.5 kullanıldı. Testlerde Python’un optimizasyon bayrağını kullanmayın.
+İlk betik CSV ve PNG bütünlüğünü, matrisleri, ölçüm özetlerini ve jiroskop oranlarını kontrol eder. İkincisi 1.188 pencereyi mevcut ONNX modelleriyle tekrar değerlendirip özgün tahmin satırlarıyla karşılaştırır. Dosya yolları betik konumuna bağlıdır. Python optimizasyon bayrağını kullanmayın.
+
+Ablasyon ve eşik taraması yeniden çalıştırılırsa sonuç CSV’leri yazılır. Özgün dosyaları korumak için ayrı bir kopyada şu komutları kullanın.
+
+    python pi/ablation.py
+    python pi/esik_analizi.py
+
+İlk Pi kurulumunda dogrula.py bulunmuyordu. Bu betik geçici klasörde yeniden eğitim yapar. test_f1.py de sentetik eğitim içerir. İkisi de yukarıdaki eğitimsiz denetimin parçası değildir. egit.py model dosyalarının üzerine yazabileceği için mevcut sonuçları doğrulamak amacıyla çalıştırılmamalıdır.
 
 ## Hareketler ve gösterge
 
-Sensör deneylerde elde tutuldu. Kabloları germeden aynı tutuşu ve başlangıç yönünü koruyun. Seri haberleşme sırasında sensörün hareketini kısıtlamayın.
+İlk gün sensör elde tutuldu. Kabloları germeden aynı tutuşu ve başlangıç yönünü koruyun. Seri haberleşme sırasında sensörün hareketini kısıtlamayın.
 
 | Etiket | Uygulama | LED |
 |---|---|---|
@@ -45,7 +104,7 @@ Sensör deneylerde elde tutuldu. Kabloları germeden aynı tutuşu ve başlangı
 | sallama | Avuç aşağı, bileği çevirmeden sağa sola taşı | Sürekli açık |
 | donus | Dirsek sabit, avucu dönüşümlü olarak yukarı ve aşağı çevir | 0,5 saniyede bir durum değiştirir |
 
-## 1. Vize düzeneği
+## Donanım ve pin bağlantıları
 
 
 | ESP32 pini | Bağlandığı yer | Not |
@@ -62,61 +121,35 @@ Sensör deneylerde elde tutuldu. Kabloları germeden aynı tutuşu ve başlangı
 
 Kartları ayrı USB ile besle. Yalnızca ortak GND ve UART sinyallerini kartlar arasında bağla.
 
-Vizeden farklı olarak sensör hatası, otomatik yeniden deneme ve LED zaman aşımı eklendi. Açılışta sensör yoksa ERR,MPU döner. ESP32 açılışta veya okuma hatası sonrasında sensörü bulana kadar 500 ms arayla tekrar dener. Bağlantı dönünce örnekleme saatini yeniden başlatır. Son LED komutundan yaklaşık 1,5 saniye sonra yeni komut yoksa kart LED'i söndürür. Eski firmware yerine bu sürümü yükle. Baud 115200, 8N1, XOR sağlama toplamı. ESP-IDF ortamında proje kökünden çalıştır.
+## UART protokolü ve ESP32
 
-    cd esp32
-    idf.py set-target esp32
-    idf.py build
-    idf.py -p PORT flash monitor
+115200 baud, 8N1 kullanılır. Örnek çerçeve biçimi `$IMU,t_ms,ax,ay,az,gx,gy,gz*HH` şeklindedir. Gövde baytlarının XOR toplamı iki onaltılık basamakla yazılır ve satır CRLF ile biter. Pi LED komutu gönderir, kart ACK veya ERR yanıtı verir. İvme 16384’e, açısal hız 131’e bölünür. Vizeden farklı olarak sensör yoksa ERR,MPU üretilir, 500 ms arayla yeniden deneme yapılır ve komut kesilirse yaklaşık 1,5 s sonra LED kapatılır.
 
-PORT yerine kartın USB seri portunu yaz. Monitörde MPU-6050 bulundu satırını doğrula. Pi'de raspi-config ile seri konsolu kapat, UART donanımını etkinleştir ve yeniden başlat. Pi kullanıcısının dialout grubunda olduğunu kontrol et.
+ESP32 DEVKIT V1 hedefli [ESP-IDF kaynakları](esp32/main/main.c) korunmuştur. Mevcut kurulumda yeniden yükleme gerekmez.
 
-## 2. Pi kurulumu ve veri
+## Raspberry Pi · Kurulum ve çalıştırma
 
-Klasörü 64 bit Raspberry Pi OS üzerinde ev dizinine kopyala. Komutları proje kökünde çalıştır. Pi üzerinde Python 3.13.5 ile bütünleşme testi geçti. Sürüm listesi Pi ortamından alınmıştır. Sürümler çalıştırılan Pi ortamına göre sabitlenmiştir.
+64 bit Debian 13 üzerinde proje dizini ~/final-2430131009 olmalıdır. Seri konsolu kapatın, UART donanımını açın ve dialout grubunu doğrulayın. İlk kurulumda Pi üzerinde aşağıdaki komutları kullanın. Hazır modeller pakettedir.
 
+    cd ~/final-2430131009
     python3 -m venv ~/yz
-    source ~/yz/bin/activate
-    python -m pip install -r pi/gereksinimler.txt
-    python pi/test_f1.py
-    python pi/dogrula.py
+    ~/yz/bin/python -m pip install -r pi/gereksinimler.txt
 
-Aşağıdaki komut yeni veri toplamak içindir. Mevcut deneylerin tekrarında bu adımı atlayın. Yeni deneylerde ayrı proje kopyası kullanın.
+Elle çalıştırmadan önce çalışan yz servisini durdurun. UART’ı aynı anda yalnızca bir süreç açmalıdır. Ctrl+C ile elle çalıştırmayı bitirin.
 
-    python pi/veri_topla.py --kisi K1 --notlar "1. oturum, normal hız"
+    ~/yz/bin/python pi/cikarim.py --pencere 25
 
-Bir turda üç ayrı kayıt alınır. Her turda notu güncelle. Beş tur hedefle, farklı gün ve hızlar kullan. Son turu test için baştan ayır. Her sınıfı 25 s uygula. Tekrar için --etiket donus gibi bir seçim yap. Seri portu aynı anda yalnızca bir uygulama kullanmalı. Servis kuruluysa önce systemctl --user stop yz çalıştır.
-
-PNG grafiklerini aç. Durgunlukta yaklaşık sabit ivme, sallamada değişken ivme, dönüşte belirgin açısal hız ara. Kesilmiş tepeleri ve yanlış hareketi kontrol et. veri/kayit_defteri.csv içinde durum alanını bekle yerine kabul veya red yap. Red gerekçesini not alanına ekle, kaydı sakla. Her sınıftan en az üç kabul gerekir.
-
-## 3. Eğitim ve canlı deneme
-
-Hazır modeller için eğitim adımı isteğe bağlıdır. 50 örnekli model model/ altında, 25 örnekli model model/25/ altındadır. Servis çalışıyorsa elle denemeden önce `systemctl --user stop yz` kullanın. Bitince `systemctl --user start yz` ile geri başlatın.
-
-    python pi/egit.py
-    python pi/cikarim.py --pencere 50
-    # Ctrl+C ile durdurduktan sonra
-    python pi/cikarim.py --pencere 25
-
-Son kabul edilen zaman damgalı dosya her sınıfta testtir. Eğitim çıktıları model/ ve model/25/ altındadır. deney/test_*.json dosyalarında satırlar gerçek, sütunlar tahmin edilen sınıflardır. Sıra durgun, sallama, donus. Teste göre ayar yaparsan yeni bağımsız son kayıtlar al. Veri değiştiğinde eski deney sonuçlarını ayrı klasörde arşivle.
-
-### LED kararlılığı
+## Karar mekanizması
 
 Durgun olasılığı ya da iki hareket olasılığının toplamı en az 0,55 olmalıdır. Dönüş için ayrıca dönüş olasılığı en az 0,40 olmalı ve geniş açılı hareket algılanmalıdır. Son iki saniyedeki jiroskop örneklerinden durgunluk sapması çıkarılıp eksen bazında integral alınır. Eksenlerdeki açı aralıklarının Öklid normu 65 dereceye ulaşınca geniş hareket başlar, 40 derecenin altında biter. Bu değer yaklaşık bir hareket göstergesidir. Son üç oydan ikisi aynı olmalıdır. Çoğunluk kaybında eski karar en fazla iki adım korunur.
 
 `python pi/tekrar.py` her kayıt için pencere boyunu, sınıfı, kayıt saatini, doğru karar sayısını, toplam karar sayısını, açık komut sayısını ve durum değişimi sayısını yazdırır. Red kayıtları da tanı amacıyla oynatılır. Eşikler bu kayıtlara bakılarak seçildiğinden sonuçlar bağımsız başarı ölçümü değildir.
 
-## 4. Süre deneyi
+## Süre kayıtları
 
-Servis etkinken proje kökünden `bash pi/video_deneyi.sh` çalıştır. Betik servisi durdurur, önce 50 sonra 25 örnekli modeli başlatır ve bittiğinde servisi geri açar. Video dosyalarını pencere boyuyla adlandır. Çekim hızını ve orijinal kareleri koru.
+[Çıkarım](deney/cikarim_suresi.csv), [Pi içi süreler](deney/pi_suresi.csv) ve [deney koşulları](deney/kosullar.txt) ilk güne aittir. olcum.py yeni ölçümlerle dosya yazdığı için salt doğrulama sırasında kullanılmaz.
 
-Her iki modda da aynı kişiyle en az 10 durgunluktan sallamaya geçiş çek. Başlangıçta en az 3 saniye durgun kal. Hareketi LED yanana kadar sürdür. 240 kare/s kaynak videoda ilk hareket ve LED'in ilk yandığı kareyi deney/tepki_suresi.csv dosyasına yaz. Örneğin ilk sütun 50 veya 25, ikinci sütun 240. Kaçırılan hareketleri ayrıca not et. İki pencere için de yeterli tekrar tamamlanınca Pi'de çalıştır.
-
-    python pi/olcum.py
-
-20 ısınma ve 300 ölçüm yapılır. deney/odunlesim.csv süreleri ms cinsindendir. Boş alanlar eksik ölçümü gösterir. pi_suresi.csv tüm çalıştırmalara ekleme yapar. Yeni deney öncesi eski dosyayı arşivle. kosullar.txt içindeki sıcaklık ve kısıtlama kayıtlarını denetle. Yeni ölçümlerde raporun metnini ve tablolarını birlikte güncelle.
-
-## 5. Servis ve açılış testi
+## Raspberry Pi · systemd ve hata yönetimi
 
 Servis 25 örnekli modeli ve mevcut kullanıcının ev dizinini kullanır. Kullanıcı yöneticisinin açılışta başlaması için linger etkin olmalıdır. Kurulumdan önce aynı portu kullanan elle başlatılmış süreçleri durdur.
 
@@ -132,7 +165,7 @@ Yeniden başlatma testi geçti. Pi’nin açılış kimliği değişti. yz kulla
 
 Ctrl+C günlük izlemeyi sonlandırır. sudo reboot sonrası servis durumunu tekrar denetle. UART kesilince LED'in söndüğünü ve hatanın deney/yz.log dosyasına yazıldığını doğrula. Yeniden bağla ve sallama yap. Pi portu açsa bile ESP32'den veri gelmediğinde bir saniye sonra güvenli duruma geçer, iki saniye sonra tekrar dener.
 
-## Belgeleri yeniden üretme
+## Mac · Belgeleri yeniden üretme
 
 Projede hazır PDF’ler ve kaynakları bulunur. Şekiller için Matplotlib, sunum için ReportLab ile Arial, rapor için Tectonic ile Times New Roman gerekir. Aşağıdaki komutlar proje kökünde çalışır. Yeni deneylerde metindeki sonuçların da güncellenmesi gerekir.
 
@@ -142,7 +175,7 @@ Projede hazır PDF’ler ve kaynakları bulunur. Şekiller için Matplotlib, sun
     cd rapor
     tectonic rapor.tex
 
-## Kaynaklar ve katkı
+## Yapay zekâ kullanım beyanı ve kaynaklar
 
 Vize yazılımı ve ders şablonu temel alındı. ESP32 yazılımı, Python betikleri, testler, rapor ve sunumda OpenAI Codex desteği kullanıldı. Fiziksel ölçümler ve kamera görüntüleri proje düzeneğinden alındı. Yöntemin kaynakları raporda yer alıyor.
 
