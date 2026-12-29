@@ -52,7 +52,7 @@ class Karar:
             if self.bos > 2:
                 self.son = 'belirsiz'
         ad = self.son
-        self.led = 1-self.led if ad == 'donus' else int(ad == 'sallama')
+        self.led = {'sallama': 1, 'donus': 2, 'durgun': 3}.get(ad, 0)
         return ad, self.led
 
 

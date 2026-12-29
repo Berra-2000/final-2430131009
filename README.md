@@ -4,11 +4,11 @@ Ayşe Berra Özdamar, 2430131009 · İleri Gömülü Sistemler · Dr. Murat Sür
 
 [IEEE raporu](rapor/rapor.pdf) · [Sunum](rapor/sunum.pdf) · [Kayıt defteri](veri/kayit_defteri.csv) · [Ölçüm sonuçları](deney/odunlesim.csv)
 
-[YouTube demo videosu](https://youtube.com/shorts/mwbZaM5R_Fs) · [Bağımsız test tahminleri](deney/bagimsiz_test/tahminler.csv)
+[İlk demo videosu · tek LED](https://youtube.com/shorts/mwbZaM5R_Fs) · [Bağımsız test tahminleri](deney/bagimsiz_test/tahminler.csv)
 
 ## Amaç ve sistem mimarisi
 
-Sistem durgunluk, yatay sallama ve ön kol dönüşünü tek LED üzerinden gösterir. ESP32 DEVKIT V1, MPU6050’den 50 Hz hızla aldığı altı eksenli ölçümleri UART üzerinden Raspberry Pi 4’e iletir. Raspberry Pi, 28 özellikten oluşan her pencereyi ONNX Runtime ile sınıflandırır. Oylama ve jiroskop denetiminden geçen karar, ESP32 üzerindeki harici LED’e yansır.
+Sistem durgunluk, yatay sallama ve ön kol dönüşünü üç ayrı LED ile gösterir. ESP32 DEVKIT V1, MPU6050’den 50 Hz hızla aldığı altı eksenli ölçümleri UART üzerinden Raspberry Pi 4’e iletir. Raspberry Pi, 28 özellikten oluşan her pencereyi ONNX Runtime ile sınıflandırır. Oylama ve jiroskop denetiminden geçen karar, ESP32 üzerindeki üç renkli göstergeye yansır.
 
 ![Sensörden LED’e veri ve komut akışı](rapor/sekiller/akis.png)
 
@@ -38,7 +38,7 @@ Sistem durgunluk, yatay sallama ve ön kol dönüşünü tek LED üzerinden gös
 | Fiziksel tepki ortancası / en büyük (ms) | 781,25 / 983,33 | 816,67 / 995,83 |
 | Geçerli fiziksel geçiş | 10 | 13 |
 
-**Canlı servis 25 örnekli modeli kullanır.** İlk test doğrulukları ham model tahminlerine aittir. Fiziksel tepki yalnızca durgunluktan sallamaya geçiş için ölçüldü. Bağımsız bir UART/ACK süresi veya ikinci gün fiziksel gecikmesi ölçülmedi.
+**Canlı servis 25 örnekli modeli kullanır.** İlk test doğrulukları ham model tahminlerine aittir. Fiziksel tepki tek LED’li ilk sürümde yalnızca durgunluktan sallamaya geçiş için ölçüldü. Bağımsız bir UART/ACK süresi veya ikinci gün fiziksel gecikmesi ölçülmedi.
 
 [İlk video ölçüm yöntemi](deney/IMG_3275.md) ve [ikinci video ölçüm yöntemi](deney/IMG_3276.md) ile [ham kare numaraları](deney/tepki_suresi.csv) depodadır. Ham ağır çekim dosyaları ve ayrı demo videosu bu depoya eklenmedi.
 
@@ -71,9 +71,15 @@ Bir örnekte en az bir jiroskop ekseninin mutlak değeri 249 derece/s veya üzer
 
 C hareket grubundaki yüksek olasılıklı sınıfı seçer. D dönüş adayında açı ve dönüş olasılığı koşullarını birlikte kullanır. Fark yalnız jiroskopa atfedilemez. Ayrı taramada durgunluk ve hareket grubu olasılık eşikleri %50–95 arasında beşer puan arayla denendi (2 × 10 koşul). %55–90 arasında doğruluk değişmedi. %95’te kısa modelde 1 belirsiz karar oluştu ve doğruluk %96 oldu. Canlı grup eşiği %55 olarak kaldı.
 
+## 29 Aralık 2026 · Üç LED ve canlı denemeler
+
+K1 ile renkler kontrol edildi. Ardından eğitimde yer almayan K2, K3 ve K4, anonim sonuçların kullanımına izin vererek aynı hareketleri uyguladı. Gözlemci renkleri genel olarak hareketlerle uyumlu buldu. Kısa ara kararlar da görüldü. Gerçek hareketlerin zamanları bağımsız etiketlenmediği için gönüllülere doğruluk puanı verilmedi. Model ve karar eşikleri korunarak yalnızca nihai kararın LED komutuna dönüşümü değiştirildi.
+
+[İzinli gözlem özeti ve sistem testleri](deney/canli_20261229/README.md) · [Ayrı canlı kayıt defteri](deney/canli_20261229/kayit_defteri.csv)
+
 ## Sınırlılıklar
 
-Tek kişi iki ayrı günde ölçüldü. İlk gün sensör elde tutuldu, sabitleme son aşamada yapıldı. Gün, hareket hızı ve tutuş etkileri ayrılamaz. Yeni kişilere genelleme ölçülmedi. İkinci günün yarısı dönüş pencereleridir. İlk günkü dengeli test sonuçlarıyla karşılaştırırken sınıf dağılımını dikkate alın. İlk gün karar kuralını geliştirmek için de incelendi.
+Doğruluk ve makro F1 yalnız K1’in iki ayrı gündeki kayıtlarından hesaplandı. İlk gün sensör elde tutuldu, sabitleme son aşamada yapıldı. Gün, hareket hızı ve tutuş etkileri ayrılamaz. K2–K4 denemelerinde kişi bazında doğruluk ölçülmedi. İkinci günün yarısı dönüş pencereleridir. İlk günkü dengeli test sonuçlarıyla karşılaştırırken sınıf dağılımını dikkate alın. İlk gün karar kuralını geliştirmek için de incelendi.
 
 ## Mac · Eğitim çalıştırmadan tekrarlanabilirlik
 
@@ -92,7 +98,7 @@ Ablasyon ve eşik taraması yeniden çalıştırılırsa sonuç CSV’leri yazı
     python pi/ablation.py
     python pi/esik_analizi.py
 
-İlk Pi kurulumunda dogrula.py bulunmuyordu. Bu betik geçici klasörde yeniden eğitim yapar. test_f1.py de sentetik eğitim içerir. İkisi de yukarıdaki eğitimsiz denetimin parçası değildir. egit.py model dosyalarının üzerine yazabileceği için mevcut sonuçları doğrulamak amacıyla çalıştırılmamalıdır.
+İlk Pi kurulumunda dogrula.py bulunmuyordu. Bu betik geçici klasörde yeniden eğitim yapar. test_f1.py de sentetik eğitim içerir. İkisi de yukarıdaki eğitimsiz denetimin parçası değildir. egit.py model dosyalarının üzerine yazabileceği için mevcut asıl çalışma klasöründe çalıştırılmamalıdır. Eğitim gösterimi için depoyu geçici bir klasöre kopyalayıp o kopyada `python pi/egit.py` çalıştırın.
 
 ## Hareketler ve gösterge
 
@@ -100,9 +106,10 @@ Ablasyon ve eşik taraması yeniden çalıştırılırsa sonuç CSV’leri yazı
 
 | Etiket | Uygulama | LED |
 |---|---|---|
-| durgun | Ön kol yatay, el hareketsiz | Sönük |
-| sallama | Avuç aşağı, bileği çevirmeden sağa sola taşı | Sürekli açık |
-| donus | Dirsek sabit, avucu dönüşümlü olarak yukarı ve aşağı çevir | 0,5 saniyede bir durum değiştirir |
+| durgun | Ön kol yatay, el hareketsiz | Yeşil · 3 |
+| sallama | Avuç aşağı, bileği çevirmeden sağa sola taşı | Sarı · 1 |
+| donus | Dirsek sabit, avucu dönüşümlü olarak yukarı ve aşağı çevir | Kırmızı · 2 |
+| belirsiz | Geçerli karar yok | Tümü sönük · 0 |
 
 ## Donanım ve pin bağlantıları
 
@@ -116,16 +123,25 @@ Ablasyon ve eşik taraması yeniden çalıştırılırsa sonuç CSV’leri yazı
 | GND | MPU-6050 GND | |
 | GPIO21 | MPU-6050 SDA | I²C |
 | GPIO22 | MPU-6050 SCL | I²C |
-| GPIO4 | 330 Ω → LED → GND | komutla sürülür |
+| GPIO4 | 330 Ω → sarı LED → GND | sallama |
+| GPIO23 | ayrı seri direnç → kırmızı LED → GND | dönüş |
+| GPIO19 | ayrı seri direnç → yeşil LED → GND | durgun |
 
 
 Kartları ayrı USB ile besle. Yalnızca ortak GND ve UART sinyallerini kartlar arasında bağla.
 
 ## UART protokolü ve ESP32
 
-115200 baud, 8N1 kullanılır. Örnek çerçeve biçimi `$IMU,t_ms,ax,ay,az,gx,gy,gz*HH` şeklindedir. Gövde baytlarının XOR toplamı iki onaltılık basamakla yazılır ve satır CRLF ile biter. Pi LED komutu gönderir, kart ACK veya ERR yanıtı verir. İvme 16384’e, açısal hız 131’e bölünür. Vizeden farklı olarak sensör yoksa ERR,MPU üretilir, 500 ms arayla yeniden deneme yapılır ve komut kesilirse yaklaşık 1,5 s sonra LED kapatılır.
+115200 baud, 8N1 kullanılır. Örnek çerçeve biçimi `$IMU,t_ms,ax,ay,az,gx,gy,gz*HH` şeklindedir. Gövde baytlarının XOR toplamı iki onaltılık basamakla yazılır ve satır CRLF ile biter. Pi, LED komutunda 0 (kapalı), 1 (sarı), 2 (kırmızı) veya 3 (yeşil) gönderir. Örneğin GPIO19 için mesaj gövdesi `LED,3` olur. ESP32 diğer çıkışları önce kapatır. Pi ve ESP32 yazılımlarını birlikte güncelleyin. Pi komutu gönderir, kart ACK veya ERR yanıtı verir. İvme 16384’e, açısal hız 131’e bölünür. Vizeden farklı olarak sensör yoksa ERR,MPU üretilir, 500 ms arayla yeniden deneme yapılır ve komut kesilirse yaklaşık 1,5 s sonra tüm LED’ler kapatılır.
 
-ESP32 DEVKIT V1 hedefli [ESP-IDF kaynakları](esp32/main/main.c) korunmuştur. Mevcut kurulumda yeniden yükleme gerekmez.
+[ESP32 DEVKIT V1 yazılımı](esp32/main/main.c) ve [Pi çıkarım kodu](pi/cikarim.py) aynı dört komut değerini kullanır. Tek LED sürümünden geçerken iki cihazın da güncel sürümü kullanması gerekir. Yeni bir kart için ESP-IDF ortamını etkinleştirdikten sonra depo kökünden aşağıdaki komutları çalıştırın. USB aygıtını kendi kartınıza göre seçin.
+
+    cd esp32
+    idf.py build
+    idf.py -p /dev/cu.usbserial-0001 flash
+    cd ..
+
+K1’in ilk oturumuna ait CSV ve günlüklerdeki 0/1 alanları tarihsel tek LED komutlarıdır. 29 Aralık yazılımında LED kodu fiziksel olarak ölçülmüş ışık değeri değil, Pi’nin gönderdiği komuttur.
 
 ## Raspberry Pi · Kurulum ve çalıştırma
 
@@ -141,9 +157,9 @@ Elle çalıştırmadan önce çalışan yz servisini durdurun. UART’ı aynı a
 
 ## Karar mekanizması
 
-Durgun olasılığı ya da iki hareket olasılığının toplamı en az 0,55 olmalıdır. Dönüş için ayrıca dönüş olasılığı en az 0,40 olmalı ve geniş açılı hareket algılanmalıdır. Son iki saniyedeki jiroskop örneklerinden durgunluk sapması çıkarılıp eksen bazında integral alınır. Eksenlerdeki açı aralıklarının Öklid normu 65 dereceye ulaşınca geniş hareket başlar, 40 derecenin altında biter. Bu değer yaklaşık bir hareket göstergesidir. Son üç oydan ikisi aynı olmalıdır. Çoğunluk kaybında eski karar en fazla iki adım korunur.
+Durgun olasılığı ya da iki hareket olasılığının toplamı en az 0,55 olmalıdır. Dönüş için ayrıca dönüş olasılığı en az 0,40 olmalı ve geniş açılı hareket algılanmalıdır. Son iki saniyedeki jiroskop örneklerinden durgunluk sapması çıkarılıp eksen bazında integral alınır. Eksenlerdeki açı aralıklarının Öklid normu 65 dereceye ulaşınca geniş hareket başlar, 40 derecenin altında biter. Bu değer yaklaşık bir hareket göstergesidir. Son üç oydan ikisi aynı geçerli sınıf olmalıdır. Çoğunluk kaybında eski karar en fazla iki adım korunur.
 
-`python pi/tekrar.py` her kayıt için pencere boyunu, sınıfı, kayıt saatini, doğru karar sayısını, toplam karar sayısını, açık komut sayısını ve durum değişimi sayısını yazdırır. Red kayıtları da tanı amacıyla oynatılır. Eşikler bu kayıtlara bakılarak seçildiğinden sonuçlar bağımsız başarı ölçümü değildir.
+`python pi/tekrar.py` her kayıt için pencere boyunu, sınıfı, kayıt saatini, doğru karar sayısını, toplam karar sayısını, sırasıyla sarı, kırmızı ve yeşil komut sayılarını ve durum değişimi sayısını yazdırır. Red kayıtları da tanı amacıyla oynatılır. Eşikler bu kayıtlara bakılarak seçildiğinden sonuçlar bağımsız başarı ölçümü değildir.
 
 ## Süre kayıtları
 
@@ -161,9 +177,9 @@ Servis 25 örnekli modeli ve mevcut kullanıcının ev dizinini kullanır. Kulla
     systemctl --user status yz
     tail -f deney/yz.log
 
-Yeniden başlatma testi geçti. Pi’nin açılış kimliği değişti. yz kullanıcı servisi elle başlatılmadan etkinleşti ve yeni ölçümlerden durgun kararı üretti. Önceki ve sonraki kayıtlar deney/yeniden_baslatma.txt içindedir. Kullanıcı günlüğünde kayıt görünmediğinden uygulamanın yz.log dosyası kullanıldı. Üç LED davranışı kullanıcı tarafından canlı denemede doğrulandı.
+Yeniden başlatma testi geçti. Pi’nin açılış kimliği değişti. yz kullanıcı servisi elle başlatılmadan etkinleşti ve yeni ölçümlerden durgun kararı üretti. 21 Aralık tarihli ilk sürümün önceki ve sonraki kayıtları deney/yeniden_baslatma.txt içindedir. Kullanıcı günlüğünde kayıt görünmediğinden uygulamanın yz.log dosyası kullanıldı. Üç LED davranışı 29 Aralık’ta canlı denemede doğrulandı. USB kesintisinde servis aynı süreçte kaldı. Yeni kararların geri geldiği günlükte görüldü.
 
-Ctrl+C günlük izlemeyi sonlandırır. sudo reboot sonrası servis durumunu tekrar denetle. UART kesilince LED'in söndüğünü ve hatanın deney/yz.log dosyasına yazıldığını doğrula. Yeniden bağla ve sallama yap. Pi portu açsa bile ESP32'den veri gelmediğinde bir saniye sonra güvenli duruma geçer, iki saniye sonra tekrar dener.
+Ctrl+C günlük izlemeyi sonlandırır. sudo reboot sonrası servis durumunu tekrar denetle. UART kesilince üç LED’in söndüğünü ve hatanın deney/yz.log dosyasına yazıldığını doğrula. Yeniden bağla ve sallama yap. Pi portu açsa bile ESP32'den veri gelmediğinde bir saniye sonra güvenli duruma geçer, iki saniye sonra tekrar dener.
 
 ## Mac · Belgeleri yeniden üretme
 
@@ -179,6 +195,6 @@ Projede hazır PDF’ler ve kaynakları bulunur. Şekiller için Matplotlib, sun
 
 Vize yazılımı ve ders şablonu temel alındı. ESP32 yazılımı, Python betikleri, testler, rapor ve sunumda OpenAI Codex desteği kullanıldı. Fiziksel ölçümler ve kamera görüntüleri proje düzeneğinden alındı. Yöntemin kaynakları raporda yer alıyor.
 
-## Fiziksel USB kesintisi
+## İlk sürümün fiziksel USB kesintisi (21 Aralık)
 
 İlk denemede ESP32 sensörü açılışta bulamadı. Sensör başlatma işlemini tekrarlayan sürümle USB çıkarılıp yeniden takıldı. Pi 15:43:42,742’de veri kaybını bildirdi. Son port açılışı 15:43:53,923’te, ilk çıkarım 15:43:54,413’te ve ilk kararlı durgun kararı 15:43:54,913’te gerçekleşti. Servis aynı süreçte (PID 1295) çalıştı, yeniden başlatma sayısı sıfır kaldı. Kablonun takıldığı an ayrıca ölçülmedi. Ham günlük deney/kablo_testi.txt dosyasındadır.

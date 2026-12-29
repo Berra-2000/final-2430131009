@@ -16,14 +16,14 @@
 2430131009 \quad Dr. Murat Sürücü}}
 \maketitle
 \begin{abstract}
-Bu çalışma, MPU6050 ölçümlerinden durgunluk, yatay sallama ve ön kol dönüşünü ayırt eden bir gömülü sistemin aynı katılımcıda farklı günlerdeki başarısını incelemektedir. ESP32, saniyede 50 ölçümü Raspberry Pi 4’e iletir. Pi, 28 istatistiksel özellikten rastgele orman tahminleri üretir. Canlı kararda hareket olasılığı, jiroskoptan hesaplanan açı değişimi ve çoğunluk oylaması birlikte kullanılır. İlk gün alınan 15 kayıttan ikisi ölçüm sınırı nedeniyle dışlanmış, on kayıt eğitim ve üç kayıt test için kullanılmıştır. İlk testte yarım saniyelik modelin doğruluğu \%96,67, bir saniyelik modelin doğruluğu \%93,20 olmuştur. Beş gün sonra aynı kişiden alınan 12 kayıt, modeller yeniden eğitilmeden değerlendirilmiştir. Bu kayıtlarda ham doğruluklar sırasıyla \%68,50 ve \%90,31, nihai karar doğrulukları ise \%96,33 ve \%97,28 bulunmuştur. Belirsiz kararlar başarısız sayılmıştır. İlk gün durgunluktan sallamaya geçişte ölçülen ortanca fiziksel tepki süreleri sırasıyla 781 ve 817 milisaniyedir. Canlı serviste yarım saniyelik model korunmuştur. Farklı gün testinde bir saniyelik model daha yüksek nihai doğruluk sağlamıştır. Bulgular yalnızca aynı katılımcının iki oturumunu kapsamaktadır.
+Bu çalışma, MPU6050 ölçümlerinden durgunluk, yatay sallama ve ön kol dönüşünü ayırt eden bir gömülü sistemin aynı katılımcıda farklı günlerdeki başarısını incelemektedir. ESP32, saniyede 50 ölçümü Raspberry Pi 4’e iletir. Pi, 28 istatistiksel özellikten rastgele orman tahminleri üretir. Canlı kararda hareket olasılığı, jiroskoptan hesaplanan açı değişimi ve çoğunluk oylaması birlikte kullanılır. İlk gün alınan 15 kayıttan ikisi ölçüm sınırı nedeniyle dışlanmış, on kayıt eğitim ve üç kayıt test için kullanılmıştır. İlk testte yarım saniyelik modelin doğruluğu \%96,67, bir saniyelik modelin doğruluğu \%93,20 olmuştur. Beş gün sonra aynı kişiden alınan 12 kayıt, modeller yeniden eğitilmeden değerlendirilmiştir. Bu kayıtlarda ham doğruluklar sırasıyla \%68,50 ve \%90,31, nihai karar doğrulukları ise \%96,33 ve \%97,28 bulunmuştur. Belirsiz kararlar başarısız sayılmıştır. İlk gün durgunluktan sallamaya geçişte ölçülen ortanca fiziksel tepki süreleri sırasıyla 781 ve 817 milisaniyedir. Canlı serviste yarım saniyelik model korunmuştur. Farklı gün testinde bir saniyelik model daha yüksek nihai doğruluk sağlamıştır. Sayısal başarı sonuçları tek kişiye aittir. Üç ek gönüllüyle yapılan canlı denemelerde durgunluğu yeşil, sallamayı sarı ve dönüşü kırmızı gösteren LED’ler gözlenmiştir. Bu denemelerde kişi bazında doğruluk ölçülmemiştir.
 \end{abstract}
 \begin{IEEEkeywords}
 hareket tanıma, gömülü sistemler, rastgele orman, tepki süresi
 \end{IEEEkeywords}
 
 \section{Giriş}
-Bir hareket arayüzünde kullanıcı hem doğru sınıfı hem de zamanında geri bildirimi bekler. Örneğin durgunlukta yanan bir LED yanlış alarmdır. Sallamayı doğru tanıyan ancak geç yanan bir LED ise kullanıcıya hareketi tekrar ettirebilir. Bu projede ışığın sürekli yanması yatay sallamayı, yanıp sönmesi ön kol dönüşünü gösterir. Aynı hareket sürerken kısa bir karar hatası kullanıcı tarafından başka bir hareketin tanındığı şeklinde algılanabilir.
+İlk sürümde tek LED sallamada sürekli yanıyor, dönüşte yanıp sönüyordu. Bu gösterimde geçişleri yorumlamak için ışığın zaman içindeki davranışını izlemek gerekiyordu. Güncel sistem her sınıfı ayrı renkle gösterir. Durgunlukta yeşil ışığın yanması, bu sınıfın bağlantı kaybından ayırt edilmesini de sağlar.
 
 İvmeölçer ve jiroskop verileriyle hareket tanımada sinyalin nasıl bölündüğü değerlendirmeyi etkiler. Reyes-Ortiz vd. tarafından sunulan telefon tabanlı veri kümesinde 30 kişinin günlük etkinlikleri 50 Hz ile kaydedilmiştir \cite{uci}. Burada aynı örnekleme hızında elde taşınan bir modülle üç hareket sınıfı incelenmiştir. Eğitim örnekleri projenin kendi düzeneğinden alınmıştır.
 
@@ -33,7 +33,7 @@ Karar sıklığı sabitken bir saniyelik geçmişin yarısını çıkarmak, yata
 
 \section{Sistem Tasarımı}
 \subsection{Görev paylaşımı}
-ESP32 ölçümleri zamanlar, seri hat üzerinden gönderir ve harici LED’i sürer. Raspberry Pi 4 gelen satırları doğrular, özellikleri hesaplar ve kararı üretir. Şekil~\ref{akis} örneklerin ve geri dönen komutun izlediği yolu gösterir. Canlı sınıflandırma için ağ bağlantısı gerekmez.
+ESP32 ölçümleri zamanlar, seri hat üzerinden gönderir ve üç LED’i sürer. Raspberry Pi 4 gelen satırları doğrular, özellikleri hesaplar ve kararı üretir. Şekil~\ref{akis} örneklerin ve geri dönen komutun izlediği yolu gösterir. Canlı sınıflandırma için ağ bağlantısı gerekmez.
 
 \begin{figure}[!ht]
 \centering\includegraphics[width=\linewidth]{akis.png}
@@ -41,10 +41,10 @@ ESP32 ölçümleri zamanlar, seri hat üzerinden gönderir ve harici LED’i sü
 \end{figure}
 
 \subsection{Bağlantılar}
-ESP32 DEVKIT V1 kartında SDA için GPIO21, SCL için GPIO22 kullanılır. Sensör 3,3 V ile beslenir. GPIO17 Pi’nin 10. pinine, GPIO18 ise 8. pinine bağlanır. Pi’nin 6. pini ortak topraktır. LED, GPIO4 üzerinden 330 Ω seri dirençle sürülür. Pin numaraları ESP32 için GPIO, Raspberry Pi için fiziksel başlık numarası olarak verilmiştir. Pi’nin GPIO15 girişi ESP32’nin gönderme hattına, GPIO14 çıkışı ise kartın alma hattına bağlıdır. İki kart ayrı beslenir. Sensör ve LED, Şekil~\ref{foto} içindeki ölçüm düzeninde birlikte izlenmiştir.
+ESP32 DEVKIT V1 kartında SDA için GPIO21, SCL için GPIO22 kullanılır. Sensör 3,3 V ile beslenir. GPIO17 Pi’nin 10. pinine, GPIO18 ise 8. pinine bağlanır. Pi’nin 6. pini ortak topraktır. Her LED ayrı bir seri direnç üzerinden ortak toprağa bağlanmıştır. Sarı LED GPIO4, kırmızı GPIO23 ve yeşil GPIO19 ile sürülür. Pin numaraları ESP32 için GPIO, Raspberry Pi için fiziksel başlık numarası olarak verilmiştir. Pi’nin GPIO15 girişi ESP32’nin gönderme hattına, GPIO14 çıkışı ise kartın alma hattına bağlıdır. İki kart ayrı beslenir. Sensör ve LED, Şekil~\ref{foto} içindeki ölçüm düzeninde birlikte izlenmiştir.
 \begin{figure}[!ht]
 \centering\includegraphics[width=\linewidth]{duzenek.jpg}
-\caption{İkinci deney videosunda eldeki sensör ve sağda yanan LED. İki fiziksel olay aynı kameranın zaman ekseninde görülür.}\label{foto}
+\caption{21 Aralık’ta tek LED ile yapılan tepki ölçümünden bir kare. İki fiziksel olay aynı kameranın zaman ekseninde görülür.}\label{foto}
 \end{figure}
 
 \subsection{Seri iletişim}
@@ -95,13 +95,13 @@ Rastgele orman, farklı örnek ve özellik alt kümeleriyle oluşturulan karar a
 Aktarımda sınıflar durgun, sallama ve dönüş sırasındadır. Kısa modelde 150, uzun modelde 147 test tahmininin tamamı iki ortamda eşleşmiştir. Sonuçlar, saklanan modeller ile geçici bir klasörde yeniden eğitilen modellerin tahminleri karşılaştırılarak ayrıca denetlenmiştir.
 
 \subsection{Canlı karar ve kararlılık}
-İlk canlı denemelerde yatay sallama sırasında ışık kesintili yanmıştır. Günlükler bazı pencerelerin dönüş olarak seçildiğini göstermiştir. Güven eşiğinin değiştirilmesi tek başına yeterli olmadığından jiroskop verisiyle ikinci bir kontrol eklenmiştir.
+Tek LED’li ilk denemelerde yatay sallama sırasında ışık kesintili yanmıştır. Günlükler bazı pencerelerin dönüş olarak seçildiğini göstermiştir. Güven eşiğinin değiştirilmesi tek başına yeterli olmadığından jiroskop verisiyle ikinci bir kontrol eklenmiştir.
 
 Son iki saniyedeki açısal hızların her ekseninden durgun kayıtlarda gözlenen yaklaşık kayma çıkarılır. Üç eksenin kaymaları sırasıyla $-7{,}6$, $-1{,}3$ ve $-1{,}0$ derece/s değerleridir. Yalnızca yeni ölçümler eklenerek örtüşen örneklerin iki kez sayılması önlenir. Hızlar 50’ye bölünerek eksen bazında birikimli toplanır. Her dizinin en büyük ve en küçük değeri arasındaki fark alınır. Üç farkın Öklid normu hareket genişliğini yaklaşık olarak gösterir. Bu değer mutlak yönelim ölçüsü değildir.
 
-Durgun olasılığı en az 0,55 ise durgun oyu verilir. İki hareketin toplam olasılığı 0,55’e ulaştığında, dönüş için hem geniş hareket hem de en az 0,40 dönüş olasılığı aranır. Aksi halde hareket sallama kabul edilir. Geniş hareket durumu 65 derecede başlar ve 40 derecenin altında sona erer. Bu iki eşik, sınır çevresindeki küçük değişimlerin çıkışı sürekli değiştirmesini azaltır.
+Durgun olasılığı en az 0,55 ise durgun oyu verilir. İki hareketin toplam olasılığı 0,55’e ulaştığında, dönüş için hem geniş hareket hem de en az 0,40 dönüş olasılığı aranır. Aksi halde hareket sallama kabul edilir. Geniş hareket durumu 65 derecede başlar ve 40 derecenin altında sona erer. Bu histerezis kuralı eşik yakınında tekrarlanan durum değişimlerini azaltır.
 
-Olasılık koşullarını karşılamayan pencere belirsizdir. Son üç oydan ikisi aynı geçerli sınıftaysa karar güncellenir. Çoğunluk kaybolduğunda önceki karar en çok iki adım korunur. Ardından ışık söner. Sallamada LED sürekli açık kalır. Dönüşte her yarım saniyede bir durum değiştirir.
+Olasılık koşullarını karşılamayan pencere belirsizdir. Son üç oydan ikisi aynı geçerli sınıftaysa karar güncellenir. Çoğunluk kaybolduğunda önceki karar en çok iki adım korunur. Ardından karar belirsiz olur. Pi, durgunluk için 3 (yeşil), sallama için 1 (sarı), dönüş için 2 (kırmızı), belirsiz karar için 0 (tümü kapalı) gönderir. ESP32 seçilmeyen çıkışları önce kapatır.
 
 \section{Deneyler ve Sonuçlar}
 \subsection{Model başarısı}
@@ -143,7 +143,7 @@ Fiziksel en büyük (ms) &983,33&995,83\\\bottomrule
 \end{tabular}\end{table}
 
 \subsection{Fiziksel tepki süresi}
-Ölçümde durgunluktan yatay sallamaya geçiş kullanılmıştır. El ve LED aynı kadraja alındı. 1080p ağır çekim görüntülerinde ilk belirgin hareket ile LED’in yanması arasındaki kare farkı 240’a bölündü. Dışa aktarılan videoların oynatma hızı 30 kare/s idi. Sabit ağır çekim bölümünde ikinci videonun 18.480 karesi Pi günlüğünde 76,998 saniyeye karşılık geldi. İlk videoda da 16560 kare 68,998 saniyeye karşılık gelmiştir. Böylece iki dosyanın sabit hızlı bölümlerinde gerçek saniye başına 240 kare doğrulanmıştır. Başta ve sonda farklı hızda oynatılan kısımlar dışlanmıştır.
+21 Aralık’ta tek LED ile yapılan ölçümde durgunluktan yatay sallamaya geçiş kullanılmıştır. El ve LED aynı kadraja alındı. 1080p ağır çekim görüntülerinde ilk belirgin hareket ile LED’in yanması arasındaki kare farkı 240’a bölündü. Dışa aktarılan videoların oynatma hızı 30 kare/s idi. Sabit ağır çekim bölümünde ikinci videonun 18.480 karesi Pi günlüğünde 76,998 saniyeye karşılık geldi. İlk videoda da 16560 kare 68,998 saniyeye karşılık gelmiştir. Böylece iki dosyanın sabit hızlı bölümlerinde gerçek saniye başına 240 kare doğrulanmıştır. Başta ve sonda farklı hızda oynatılan kısımlar dışlanmıştır.
 
 İlk belirgin hareket karesi $k_h$, ışığın yandığı kare $k_l$ olmak üzere milisaniye cinsinden tepki süresi
 \begin{equation}
@@ -159,9 +159,9 @@ olarak hesaplanır. Örneğin ilk videoda 1783 ile 1972 arasındaki 189 kare 787
 \subsection{Otomatik başlama ve hata kurtarma}
 Pi’de kullanıcı düzeyinde bir systemd servisi tanımlanmıştır. Kullanıcı yöneticisinin oturum açılmadan çalışması etkinleştirilmiştir. Yeniden başlatma öncesi ve sonrası açılış kimlikleri farklıdır. Servis elle komut verilmeden etkinleşmiş ve durgun tahminleri üretmiştir.
 
-Pi, bir saniye boyunca geçerli ölçüm alamazsa LED’i söndürmeyi dener. Günlüğe hata kaydı ekler, bağlantıyı kapatır ve iki saniye sonra yeniden açar. Eski pencere ve oylar korunmaz. Komut hattı koparsa Pi’nin kapatma komutu ulaşamaz. ESP32 son geçerli LED komutundan yaklaşık 1,5 saniye sonra ışığı söndürür. Açılışta sensör yoksa hata iletisi gönderir.
+Pi, bir saniye boyunca geçerli ölçüm alamazsa LED’leri söndürmeyi dener. Günlüğe hata kaydı ekler, bağlantıyı kapatır ve iki saniye sonra yeniden açar. Eski pencere ve oylar korunmaz. Komut hattı koparsa Pi’nin kapatma komutu ulaşamaz. ESP32 son geçerli LED komutundan yaklaşık 1,5 saniye sonra ışığı söndürür. Açılışta sensör yoksa hata iletisi gönderir.
 
-İlk USB kesintisinden sonra sensörün açılışta bulunamaması veri akışını durdurmuştur. ESP32 yazılımına 500 ms arayla yeniden deneme eklenmiştir. Test tekrarlandığında son port açılışı 15:43:53,923’te, ilk çıkarım 15:43:54,413’te ve kararlı durgun kararı 15:43:54,913’te kaydedilmiştir. Servisin süreç numarası 1295 olarak kalmıştır. Ölçülen 990 ms son port açılışından başlar. Kablonun fiziksel olarak takıldığı an ayrıca ölçülmemiştir.
+21 Aralık’taki ilk USB kesintisinden sonra sensörün açılışta bulunamaması veri akışını durdurmuştur. ESP32 yazılımına 500 ms arayla yeniden deneme eklenmiştir. Test tekrarlandığında son port açılışı 15:43:53,923’te, ilk çıkarım 15:43:54,413’te ve kararlı durgun kararı 15:43:54,913’te kaydedilmiştir. Servisin süreç numarası 1295 olarak kalmıştır. Ölçülen 990 ms son port açılışından başlar. Kablonun fiziksel olarak takıldığı an ayrıca ölçülmemiştir.
 
 \section{Farklı Gün Testi}
 \subsection{Bağımsız kayıtlar}
@@ -244,15 +244,35 @@ Tablo~\ref{abl} kısa pencerede C’nin, uzun pencerede D’nin daha yüksek do�
 \subsection{Grup olasılığı eşiği}
 Durgunluk olasılığı ve iki hareket olasılığının toplamı için \%50’den \%95’e beş yüzde puanlık adımlarla on eşik denenmiştir. İki pencere için toplam 20 koşul incelenmiştir. Bu analizde oylama ve açı denetimi uygulanmamıştır. \%55–90 aralığında doğruluklar sırasıyla \%96,67 ve \%93,20 olarak kalmıştır. \%95’te kısa modelde tek belirsiz sonuç nedeniyle doğruluk \%96,00’a düşmüş, uzun model değişmemiştir. Canlı eşik 0,55 olarak korunmuştur.
 
+\section{Üç LED ile Canlı Denemeler}
+29 Aralık 2026’da kararların gösterimi değiştirildi. Sınıflandırıcı, açı eşikleri ve oylama korundu. K1 ile üç rengin karşılığı doğrulandı. Eğitimde yer almayan K2, K3 ve K4, sonuçlarının isimsiz kullanımına izin verdi. Gönüllüler durgunluk, yatay sallama ve ön kol dönüşünü uyguladı. Hareketler arasında yavaş geçişler de denendi.
+
+Gözlemci üç gönüllüde de renklerin genel olarak hareketlerle uyumlu olduğunu bildirdi. Günlüklerde üç sınıfın komutları ve kısa süreli ara kararlar görüldü. K2 denemesiyle ilişkilendirilen bölümde yaklaşık yarım saniye belirsiz çıkış kaydedildi. Hareketlerin gerçek başlangıçları ve oturum sınırları bağımsız olarak etiketlenmediğinden bu gözlemler üzerinden doğruluk, F1 veya geçiş gecikmesi hesaplanmadı.
+
+Pi yeniden başlatıldığında kullanıcı servisi elle müdahale olmadan açıldı ve yeşil komutu üretti. USB kesintisinde 15:34:58’de veri kaybı uyarısı geldi. Son port açılışından sonra 15:35:19’da yeniden durgun kararı alındı. Süreç kimliği 1292, yeniden başlatma sayısı sıfır olarak kaldı. Bu deneme bağlantı kurtarmayı sınar. Üç LED için fiziksel tepki yeniden ölçülmedi.
+
 \section{Tartışma}
 Tablo~\ref{sure} kısa modelin tek başına çıkarım süresinin biraz daha uzun olduğunu gösterir. Buna karşılık fiziksel tepki ortancası 35,42 ms daha kısadır. İki modelde de karar aralığı 500 ms’dir. Durgunluktan çıkmak için en az iki hareket oyu gerekir. Hareketin pencere içindeki başlangıç anı beklemeyi etkiler. Yaklaşık 2 ms süren Pi işlemi toplam gecikmenin küçük bir bölümüdür. Modeli hızlandırmak tek başına bir sonraki karara kadar geçen beklemeyi ortadan kaldırmaz.
 
 Şekil~\ref{tepki} iki modelin tek tek geçişlerini gösterir. Yarım saniyelik pencerede 10 geçişin ortancası 781,25 ms, en uzun süre 983,33 ms oldu. Bir saniyelik pencerede 13 geçişin ortancası 816,67 ms, en uzun süre 995,83 ms oldu. Dağılımlar büyük ölçüde örtüşüyor. Yaklaşık 35 ms fark, tek kullanıcıyla yapılan bu denemeler için geçerlidir. Deney ilk LED yanışına odaklanmıştır. Dönüş başlangıcı ve durma gecikmesi ayrı ölçülmemiştir. Yeni bir deneyde karar adımı kısaltılarak yanlış tetikleme ile tepki birlikte incelenebilir.
 
-İlk gün eğitiminde dönüş kaydı sayısı diğer sınıfların yarısıdır. Açı kuralını geliştirirken ilk gün kayıtları da incelenmiştir. Bu nedenle o günün ham model başarısı son LED kararının bağımsız doğrulaması sayılamaz. İkinci gün kayıtları farklı bir oturumu sınar. Yeni bir katılımcı değerlendirilmemiştir. İkinci gün için yeni fiziksel tepki veya bağımsız UART onay gecikmesi ölçülmemiştir.
+İlk gün eğitiminde dönüş kaydı sayısı diğer sınıfların yarısıdır. Açı kuralını geliştirirken ilk gün kayıtları da incelenmiştir. Bu nedenle o günün ham model başarısı son LED kararının bağımsız doğrulaması sayılamaz. İkinci gün kayıtları farklı bir oturumu sınar. İki oturumun sayısal sonuçları yalnızca K1’e aittir. İkinci gün için yeni fiziksel tepki veya bağımsız UART onay gecikmesi ölçülmemiştir.
+
+\begin{table}[!ht]\centering
+\caption{Üç LED ile canlı deneme özeti (29 Aralık 2026)}
+\begin{tabular}{@{}ll@{}}\toprule
+Kayıt & Gözlem \\ \midrule
+K1 & Üç renk ve yavaş sınıf geçişleri gözlendi. \\
+K2 & Kısa ara kararlar ve belirsiz çıkış görüldü. \\
+K3 & Dönüşten sonra durgunluğa geçildi. \\
+K4 & Sallamadan dönüşe geçiş gözlendi. \\
+\bottomrule\end{tabular}
+\end{table}
+
+Durgunlukta yeşil ışık yandığı için üç çıkışın da sönük olması ayrı yorumlanmalıdır. Bu durum belirsiz kararda, açılışta veya iletişim kesildiğinde görülebilir. Nedeni ayırmak için seri bağlantı günlüğüne bakılır. Örneğin kesintiden sonra ilk kararda üç çıkış da kapalıyken, yeterli oy biriktiğinde yeşil çıkış etkinleşmiştir.
 
 \section{Sonuç}
-İlk gün 25 örnekli modelin ham doğruluğu 3,47 yüzde puan daha yüksek ve fiziksel tepki ortancası yaklaşık 35 ms daha kısadır. Canlı servis bu modelle çalışmaya devam etmektedir. Farklı gün testinde ise 50 örnekli model hem ham hem de nihai doğrulukta daha yüksek sonuç vermiştir. Nihai fark yaklaşık 0,95 yüzde puandır. Bu bulgular pencere seçiminin test koşuluna bağlı olduğunu göstermektedir.
+İlk gün 25 örnekli modelin ham doğruluğu 3,47 yüzde puan daha yüksek ve fiziksel tepki ortancası yaklaşık 35 ms daha kısadır. Canlı servis bu modelle çalışmaya devam etmektedir. Farklı gün testinde ise 50 örnekli model hem ham hem de nihai doğrulukta daha yüksek sonuç vermiştir. Nihai fark yaklaşık 0,95 yüzde puandır. Pencere seçimi test koşuluna bağlıdır. Üç gönüllünün canlı denemesi renkli çıktının kullanımını gösterir. Kişiler arası genelleme için ayrıca etiketli test gerekir.
 
 \begin{thebibliography}{5}
 \bibitem{uci} J. L. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto ve X. Parra, “Human Activity Recognition Using Smartphones,” UCI Machine Learning Repository, 2013, doi: 10.24432/C54S4K.
@@ -262,5 +282,5 @@ Tablo~\ref{sure} kısa modelin tek başına çıkarım süresinin biraz daha uzu
 \bibitem{sk} F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion, O. Grisel, M. Blondel vd., “Scikit-learn: Machine learning in Python,” Journal of Machine Learning Research, cilt 12, ss. 2825--2830, 2011.
 \end{thebibliography}
 \section*{Yapay Zekâ Kullanım Beyanı}
-Ders şablonu ve vize yazılımı temel alınmıştır. ESP32 hata kurtarma kodu, Python ile veri toplama, eğitim, çıkarım, test ve ölçüm betikleri ile rapor ve sunumun hazırlanmasında OpenAI Codex kullanılmıştır. Bağımsız testin kontrolü ve sonuçların düzenlenmesinde de aynı araçtan yararlanılmıştır. Kayıtlar ve deney videoları fiziksel düzenekten alınmıştır.
+Ders şablonu ve vize yazılımı temel alınmıştır. ESP32 hata kurtarma kodu, Python ile veri toplama, eğitim, çıkarım, test ve ölçüm betikleri ile rapor ve sunumun hazırlanmasında OpenAI Codex kullanılmıştır. Bağımsız testin kontrolünde, üç LED uyarlamasında ve sonuçların düzenlenmesinde de aynı araçtan yararlanılmıştır. Kayıtlar ve deney videoları fiziksel düzenekten alınmıştır.
 \end{document}

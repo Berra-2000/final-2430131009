@@ -53,8 +53,8 @@ ax.text(3,3.32,'I²C',ha='center');ax.text(6.82,3.32,'UART',ha='center')
 ax.plot([8.75,8.75,5],[2.15,1.1,1.1],color=ink,lw=1.5)
 arrow((5,1.08),(5,2.12));ax.text(6.87,.62,'LED komutu',color=teal,weight='bold',ha='center',fontsize=12)
 ax.plot([4.27,4.27],[2.15,1.1],color=ink,lw=1.5)
-arrow((4.3,1.1),(2.02,1.1));ax.text(3.15,1.42,'GPIO4',ha='center')
-ax.text(1.25,1.1,'LED',ha='center',va='center',fontsize=13,weight='bold',color=orange)
+arrow((4.3,1.1),(2.02,1.1));ax.text(3.12,1.42,'GPIO 4, 23, 19',ha='center',fontsize=9)
+ax.text(1.12,1.1,'3 LED',ha='center',va='center',fontsize=13,weight='bold',color=orange)
 save('akis')
 
 # Bağımsız test, ham ve son karar. Belirsizler paydada kalır.

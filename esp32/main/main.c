@@ -5,7 +5,7 @@
  * olarak Raspberry Pi'ye gönderir ve Pi'den gelen komutları işler.
  *
  *   ESP32 -> Pi : $IMU,<zaman_ms>,<ax>,<ay>,<az>,<gx>,<gy>,<gz>*HH
- *   Pi -> ESP32 : $LED,<0|1>*HH      $HIZ,<1..100>*HH
+ *   Pi -> ESP32 : $LED,<0|1|2|3>*HH      $HIZ,<1..100>*HH
  *   ESP32 -> Pi : $ACK,<komut>,<deger>*HH   veya   $ERR,<neden>*HH
  *
  *   HH: '$' ile '*' arasındaki karakterlerin XOR'u (onaltılık, 2 hane)
@@ -31,7 +31,9 @@
 #define BAUD           115200
 #define PIN_SDA        21
 #define PIN_SCL        22
-#define PIN_LED        4
+#define PIN_LED        4   /* sallama */
+#define PIN_DONUS      23  /* kırmızı */
+#define PIN_DURGUN     19  /* yeşil */
 #define MPU_ADR        0x68
 
 /* ---- MPU-6050 registerları --------------------------------------- */
@@ -101,6 +103,17 @@ static esp_err_t mpu_oku(int16_t v[6])
 
 static int64_t led_son_us;
 
+/* Önce gerekmeyen çıkışı kapat. 0 ikisini de söndürür. */
+static void led_ayarla(int deger)
+{
+    if (deger != 1) gpio_set_level(PIN_LED, 0);
+    if (deger != 2) gpio_set_level(PIN_DONUS, 0);
+    if (deger != 3) gpio_set_level(PIN_DURGUN, 0);
+    if (deger == 1) gpio_set_level(PIN_LED, 1);
+    if (deger == 2) gpio_set_level(PIN_DONUS, 1);
+    if (deger == 3) gpio_set_level(PIN_DURGUN, 1);
+}
+
 static void olcum_gorevi(void *arg)
 {
     bool sensor_var = false;
@@ -164,9 +177,9 @@ static void komut_isle(char *satir)
     int deger = atoi(virgul + 1);
 
     char yanit[48];
-    if (strcmp(komut, "LED") == 0 && (deger == 0 || deger == 1)) {
+    if (strcmp(komut, "LED") == 0 && (deger >= 0 && deger <= 3)) {
         led_son_us = esp_timer_get_time();
-        gpio_set_level(PIN_LED, deger);
+        led_ayarla(deger);
         snprintf(yanit, sizeof(yanit), "ACK,LED,%d", deger);
     } else if (strcmp(komut, "HIZ") == 0 && deger >= 1 && deger <= 100) {
         periyot_ms = 1000 / deger;
@@ -184,7 +197,7 @@ static void alma_gorevi(void *arg)
     uint8_t c;
 
     while (1) {
-        if (esp_timer_get_time() - led_son_us > 1500000) gpio_set_level(PIN_LED, 0);
+        if (esp_timer_get_time() - led_son_us > 1500000) led_ayarla(0);
         if (uart_read_bytes(UART_NO, &c, 1, pdMS_TO_TICKS(100)) != 1) continue;
         if (c == '\r') continue;
         if (c == '\n') {
@@ -202,8 +215,9 @@ static void alma_gorevi(void *arg)
 void app_main(void)
 {
     /* LED */
-    gpio_config_t led = { .pin_bit_mask = 1ULL << PIN_LED, .mode = GPIO_MODE_OUTPUT };
+    gpio_config_t led = { .pin_bit_mask = (1ULL << PIN_LED) | (1ULL << PIN_DONUS) | (1ULL << PIN_DURGUN), .mode = GPIO_MODE_OUTPUT };
     ESP_ERROR_CHECK(gpio_config(&led));
+    led_ayarla(0);
 
     /* UART1: 115200 8N1 */
     uart_config_t ucfg = {

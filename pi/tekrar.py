@@ -16,4 +16,4 @@ for n in (25, 50):
                 kararlar.append(k.uygula(p,w[-ADIM:]))
             led = [v for _,v in kararlar]
             print(n,ad,path.stem[-6:],sum(a==ad for a,v in kararlar),
-                  len(led),sum(led),sum(a!=b for a,b in zip(led,led[1:])))
+                  len(led),led.count(1),led.count(2),led.count(3),sum(a!=b for a,b in zip(led,led[1:])))

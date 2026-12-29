@@ -40,9 +40,9 @@ def test():
     durgun = np.array([.95,.03,.02])
     belirsiz = np.array([.5,.25,.25])
     assert [k.uygula(donus,dar)[1] for _ in range(8)] == [0]+[1]*7
-    assert [k.uygula(durgun,dar)[1] for _ in range(2)] == [1,0]
+    assert [k.uygula(durgun,dar)[1] for _ in range(2)] == [1,3]
     k = Karar()
-    assert [k.uygula(donus,genis)[1] for _ in range(4)] == [0,1,0,1]
+    assert [k.uygula(donus,genis)[1] for _ in range(4)] == [0,2,2,2]
     for _ in range(4):
         ad, led = k.uygula(belirsiz,dar)
     assert ad == 'belirsiz' and led == 0

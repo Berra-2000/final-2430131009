@@ -2,7 +2,9 @@ MPU6050 ile Gerçek Zamanlı Hareket Sınıflandırma
 Ayşe Berra Özdamar · 2430131009
 İleri Gömülü Sistemler · Dr. Murat Sürücü
 
-Demo videosu
+İlk demo videosu (tek LED)
+Güncel canlı gösterimde durgunluk yeşil, sallama sarı, dönüş kırmızıdır.
+İlk sürümün video bağlantısı
 https://youtube.com/shorts/mwbZaM5R_Fs
 
 GitHub
